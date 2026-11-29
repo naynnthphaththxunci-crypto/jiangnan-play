@@ -4,7 +4,7 @@ import { paintReadyOrderGlow, readyButtonScale, syncReadyOrders } from './order-
 import { drawSandCover, drawSandWeb } from './board-sand.js'
 import openingBoard from './opening-board.js'
 import { allowsFirstOrderDrop, firstOrderAction, sameCell } from './first-order-tutorial.js'
-import { drawAtScale, drawMergeSparkles, drawProducerSparkles, mergeScale, producerEnergyBadgeRect, producerTapDuration, producerTapScale, spawnDuration, spawnLandingPoint, spawnPose } from './board-motion.js'
+import { drawAtScale, drawMergeSparkles, drawProducerSparkles, drawSpawnLanding, mergeScale, producerEnergyBadgeRect, producerTapDuration, producerTapScale, spawnDuration, spawnLandingPoint, spawnPose } from './board-motion.js'
 import { drawSpotlightMask, encloseSpotlights, paddedSpotlight, updateSpotlights } from './tutorial-spotlight.js'
 // Gameplay and rendering recovered from the published full-art preview (main, 060d969).
 // The TypeScript prototype predates the gameplay and art in this release.
@@ -361,14 +361,17 @@ let r=pb(e);r&&sb(t,`tut5`,r);}else if(a===`book`){gb(t,{x:0,y:0,w:n.w,h:n.h},[]
     const [destination] = flyer.hide
     const box = vy(n, destination.row, destination.col)
     const artBox = oe(n.board, T(n.board), destination.row, destination.col)
+    const elapsed = a - flyer.birth
     const pose = spawnPose(
       { x: flyer.fromX, y: flyer.fromY },
       { x: box.x + box.w / 2, y: box.y + box.h / 2 },
-      box.w, a - flyer.birth, flyer.dur,
+      box.w, elapsed, flyer.dur,
     )
     const dx = pose.x - box.x - box.w / 2
     const dy = pose.y - box.y - box.h / 2
     const move = rect => ({ ...rect, x: rect.x + dx, y: rect.y + dy })
+    const flightTime = flyer.dur * spawnLandingPoint
+    drawSpawnLanding(t, box, elapsed - flightTime, flyer.dur - flightTime)
     paintBoardPiece(t, r, flyer.item, move(box), move(artBox), pose.scale, o)
   } else {
     const at = bb(flyer, a)

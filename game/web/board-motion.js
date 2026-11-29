@@ -22,7 +22,7 @@ export function mergeScale(age, duration) {
 export const spawnLandingPoint = 0.68
 
 export function spawnDuration(configuredDuration) {
-  return Math.max(390, Math.min(540, configuredDuration * 1.2))
+  return Math.max(480, Math.min(660, configuredDuration * 1.5))
 }
 
 export function spawnPose(from, to, cellWidth, elapsed, duration) {
@@ -108,6 +108,32 @@ export function producerEnergyBadgeRect(cell, aspectRatio) {
   const w = cell.w * 0.27
   const h = w / aspectRatio
   return { x: cell.x + cell.w * 0.79, y: cell.y + cell.h * 1.08 - h, w, h }
+}
+
+const landingSparks = [
+  [-0.84, -0.34], [-0.48, -0.78], [0.22, -0.87],
+  [0.79, -0.41], [0.85, 0.37], [-0.77, 0.43],
+]
+
+export function drawSpawnLanding(ctx, box, age, duration) {
+  const t = age / duration
+  if (t < 0 || t >= 1) return
+  const x = box.x + box.w / 2
+  const y = box.y + box.h * 0.55
+  const spread = box.w * (0.31 + 0.27 * (1 - (1 - t) ** 2))
+  const opacity = (1 - t) ** 2
+  ctx.save()
+  ctx.globalAlpha = opacity * 0.76
+  const glow = ctx.createRadialGradient(x, y, 0, x, y, spread)
+  glow.addColorStop(0, '#fffef3')
+  glow.addColorStop(0.55, '#fff5ccab')
+  glow.addColorStop(1, '#fff5cc00')
+  ctx.fillStyle = glow
+  ctx.fillRect(x - spread, y - spread, spread * 2, spread * 2)
+  for (const [dx, dy] of landingSparks) {
+    paintStar(ctx, x + dx * spread, y + dy * spread, box.w * (0.07 - 0.04 * t), opacity, false)
+  }
+  ctx.restore()
 }
 
 const mergeStars = [
