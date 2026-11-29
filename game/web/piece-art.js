@@ -1,5 +1,14 @@
 import { assets as suppliedItemAssets, placements as suppliedItems } from './piece-items.js?v=1'
-import { assets as suppliedProducerAssets, placements as suppliedProducers } from './piece-producers.js?v=1'
+import { assets as producerAssets, placements as producerPlacements } from './piece-producers.js?v=1'
+import { paperCratePlacements } from './paper-crate/placements.js'
+
+const suppliedProducerAssets = { ...producerAssets }
+for (const level of Object.keys(paperCratePlacements)) {
+  const path = `./paper-crate/${level}.webp`
+  suppliedProducerAssets[`./assets/producers/toy_${level}.png`] =
+    new URL(path, import.meta.url).href
+}
+const suppliedProducers = { ...producerPlacements, toy: paperCratePlacements }
 
 export { suppliedItemAssets, suppliedItems, suppliedProducerAssets, suppliedProducers }
 
