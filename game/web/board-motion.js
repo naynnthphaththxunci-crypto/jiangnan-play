@@ -85,7 +85,7 @@ const producerStars = [
 ]
 
 export function drawProducerSparkles(ctx, box, now, phaseOffset) {
-  const time = now + phaseOffset
+  const time = now * 1.2 + phaseOffset
   ctx.save()
   ctx.shadowColor = 'rgba(246, 255, 255, 0.8)'
   ctx.shadowBlur = box.w * 0.085
@@ -105,9 +105,9 @@ export function drawProducerSparkles(ctx, box, now, phaseOffset) {
 }
 
 export function producerEnergyBadgeRect(cell, aspectRatio) {
-  const w = cell.w * 0.23
+  const w = cell.w * 0.27
   const h = w / aspectRatio
-  return { x: cell.x + cell.w * 0.81, y: cell.y + cell.h * 1.08 - h, w, h }
+  return { x: cell.x + cell.w * 0.79, y: cell.y + cell.h * 1.08 - h, w, h }
 }
 
 const mergeStars = [
