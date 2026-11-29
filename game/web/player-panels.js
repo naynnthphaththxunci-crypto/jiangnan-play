@@ -226,7 +226,23 @@ export function drawMainTaps(ctx, taps, now) {
 
 
 export const hammerJumpMs = 420;
-export const storyXpFlightMs = 570;
+export const rewardFlightMs = 390;
+export const rewardStaggerMs = 55;
+const xpStars = 4;
+const xpArrivalMs = 95;
+export const storyXpFlightMs = rewardFlightMs + (xpStars - 1) * rewardStaggerMs + xpArrivalMs;
+
+export function rewardFlightPose({ fromX, fromY, toX, toY, bend }, progress) {
+  const travel = progress ** 2 * (3 - 2 * progress);
+  const rest = 1 - travel;
+  const controlX = (fromX + toX) / 2 + bend;
+  const controlY = fromY - 80;
+  return {
+    x: rest ** 2 * fromX + 2 * rest * travel * controlX + travel ** 2 * toX,
+    y: rest ** 2 * fromY + 2 * rest * travel * controlY + travel ** 2 * toY,
+    scale: progress < .32 ? .38 + .79 * progress / .32 : 1.17 - .84 * (progress - .32) / .68,
+  };
+}
 
 export function hammerJump(box, elapsed) {
   const rise = Math.min(1, Math.max(0, elapsed / 240));
@@ -237,27 +253,43 @@ export function hammerJump(box, elapsed) {
 }
 
 export function drawStoryXp(ctx, frame, amount, elapsed) {
-  const progress = Math.max(0, Math.min(1, elapsed / storyXpFlightMs));
-  const depart = Math.max(0, (progress - .15) / .85);
-  const travel = depart ** 2 * (3 - 2 * depart);
   const avatar = frame.avatarSlot;
   const toX = avatar.x + avatar.w * .5;
   const toY = avatar.y + avatar.h * .51;
   const fromX = frame.w * .5;
   const fromY = frame.h * .57;
-  const x = fromX + (toX - fromX) * travel + frame.w * .18 * Math.sin(Math.PI * travel);
-  const y = fromY + (toY - fromY) * travel;
-  const size = Math.min(60, frame.w * .15) * (progress < .15 ? .72 + progress * 1.87 : 1 - travel * .69);
-  ctx.save();
-  ctx.shadowColor = '#ffd36b';
-  ctx.shadowBlur = 12 * (1 - travel);
-  paintPlayerArt(ctx, 'level', { x: x - size / 2, y: y - size / 2, w: size, h: size });
-  ctx.restore();
-  label(ctx, 'XP', x, y + size * .03, size * .32, { light: true, outline: '#a55d20' });
-  if (progress < .55) {
+  const starSize = Math.max(22, Math.min(46, frame.w * .105));
+
+  for (let index = 0; index < xpStars; index++) {
+    const age = elapsed - index * rewardStaggerMs;
+    if (age < 0 || age >= rewardFlightMs + xpArrivalMs) continue;
+    if (age >= rewardFlightMs) {
+      const impact = (age - rewardFlightMs) / xpArrivalMs;
+      ctx.save();
+      ctx.globalAlpha = .46 * (1 - impact);
+      ctx.strokeStyle = '#fff1ae';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.arc(toX, toY, avatar.w * (.28 + .30 * impact), 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.restore();
+      continue;
+    }
+    const bend = frame.w * .1 + (index - 1.5) * 13;
+    const { x, y, scale } = rewardFlightPose({ fromX, fromY, toX, toY, bend }, age / rewardFlightMs);
+    const size = starSize * scale;
     ctx.save();
-    ctx.globalAlpha = 1 - Math.max(0, (progress - .32) / .23);
-    label(ctx, `+${amount}`, x, y + size * .64, size * .36, { light: true, outline: '#81501e' });
+    ctx.shadowColor = '#ffd36b';
+    ctx.shadowBlur = 7 * scale;
+    paintPlayerArt(ctx, 'level', { x: x - size / 2, y: y - size / 2, w: size, h: size });
+    ctx.restore();
+    label(ctx, 'XP', x, y + size * .03, size * .32, { light: true, outline: '#a55d20' });
+  }
+  if (elapsed < 280) {
+    ctx.save();
+    ctx.globalAlpha = 1 - Math.max(0, (elapsed - 140) / 140);
+    label(ctx, `+${amount}`, fromX, fromY + starSize * .65 - elapsed * .025, starSize * .43,
+      { light: true, outline: '#81501e' });
     ctx.restore();
   }
 }
