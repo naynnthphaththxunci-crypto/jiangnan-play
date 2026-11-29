@@ -103,17 +103,26 @@ export function drawProfile(ctx, frame, state, draft, neededXp, now) {
     paintPlayerArt(ctx, `${name}-${settings[name] ? 'on' : 'off'}`, toggles[index]));
   const bar = box(153, 470, 796, 139);
   paintPlayerArt(ctx, 'xp-empty', bar);
-  ctx.save();
-  ctx.beginPath();
-  ctx.rect(bar.x, bar.y, bar.w * Math.min(1, Math.max(0, state.xp / neededXp)), bar.h);
-  ctx.clip();
-  paintPlayerArt(ctx, 'xp-full', bar);
-  ctx.restore();
+  const track = box(163, 523, 771, 64);
+  const fill = images.get('xp-full');
+  const progress = Math.min(1, Math.max(0, state.xp / neededXp));
+  if (fill?.naturalWidth && progress > 0) {
+    ctx.save();
+    ctx.beginPath();
+    ctx.roundRect(track.x, track.y, track.w, track.h, track.h / 2);
+    ctx.clip();
+    ctx.beginPath();
+    ctx.rect(track.x, track.y, track.w * progress, track.h);
+    ctx.clip();
+    // The PSD's full layer has its own frame and different transparent padding.
+    ctx.drawImage(fill, 12, 24, 766, 68, track.x, track.y, track.w, track.h);
+    ctx.restore();
+  }
   paintPlayerArt(ctx, 'level', box(128, 464, 130, 124));
   paintPlayerArt(ctx, 'gift', box(856, 470, 110, 116));
   label(ctx, String(state.level), base.x + 194 * scale, base.y + 531 * scale, 52 * scale,
     { outline: '#fff6db' });
-  label(ctx, `${state.xp}/${neededXp}`, base.x + 550 * scale, base.y + 540 * scale, 44 * scale,
+  label(ctx, `${state.xp}/${neededXp}`, track.x + track.w / 2, track.y + track.h / 2, 44 * scale,
     { light: true, outline: '#683b29' });
   avatars.forEach((avatar, index) => {
     if (index === draft.avatar) paintPlayerArt(ctx, 'glow',

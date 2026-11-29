@@ -528,7 +528,7 @@ if (c==='board' && O.hammer.w && firstStoryGuide(n,t) && !p && !Ff(n) && !O.show
   if (hammerReady() && G(O.hammer,r,a)) se.set(s,{id:s,x:r,y:a,sx:r,sy:a,hit:{kind:'storyHammer'},orderScroll:T,moved:false});
   return;
 }
-if (n.phase!=='story' && !p && !Ff(n) && !n.buildStory && !O.showModal && !E && n.lesson==='free' && G(O.avatarSlot,r,a)) {
+if (c==='house' && n.phase!=='story' && !p && !Ff(n) && !n.buildStory && !O.showModal && !E && n.lesson==='free' && G(O.avatarSlot,r,a)) {
   se.set(s,{id:s,x:r,y:a,sx:r,sy:a,hit:{kind:'profile'},moved:false});
   return;
 }
