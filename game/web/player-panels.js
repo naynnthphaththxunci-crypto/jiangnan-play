@@ -223,3 +223,41 @@ export function drawMainTaps(ctx, taps, now) {
     ctx.restore();
   }
 }
+
+
+export const hammerJumpMs = 420;
+export const storyXpFlightMs = 570;
+
+export function hammerJump(box, elapsed) {
+  const rise = Math.min(1, Math.max(0, elapsed / 240));
+  const settle = Math.min(1, Math.max(0, (elapsed - 240) / 180));
+  const offset = rise < 1 ? (1 - rise) ** 3 * .92 - .13 * rise : -.13 * (1 - settle) ** 2 + .055 * Math.sin(Math.PI * settle);
+  const scale = elapsed < 240 ? .76 + .31 * (1 - (1 - rise) ** 2) : 1 + .07 * (1 - settle) - .07 * Math.sin(Math.PI * settle);
+  return { ...scaleBox(box, scale), y: box.y + box.h * offset };
+}
+
+export function drawStoryXp(ctx, frame, amount, elapsed) {
+  const progress = Math.max(0, Math.min(1, elapsed / storyXpFlightMs));
+  const depart = Math.max(0, (progress - .15) / .85);
+  const travel = depart ** 2 * (3 - 2 * depart);
+  const avatar = frame.avatarSlot;
+  const toX = avatar.x + avatar.w * .5;
+  const toY = avatar.y + avatar.h * .51;
+  const fromX = frame.w * .5;
+  const fromY = frame.h * .57;
+  const x = fromX + (toX - fromX) * travel + frame.w * .18 * Math.sin(Math.PI * travel);
+  const y = fromY + (toY - fromY) * travel;
+  const size = Math.min(60, frame.w * .15) * (progress < .15 ? .72 + progress * 1.87 : 1 - travel * .69);
+  ctx.save();
+  ctx.shadowColor = '#ffd36b';
+  ctx.shadowBlur = 12 * (1 - travel);
+  paintPlayerArt(ctx, 'level', { x: x - size / 2, y: y - size / 2, w: size, h: size });
+  ctx.restore();
+  label(ctx, 'XP', x, y + size * .03, size * .32, { light: true, outline: '#a55d20' });
+  if (progress < .55) {
+    ctx.save();
+    ctx.globalAlpha = 1 - Math.max(0, (progress - .32) / .23);
+    label(ctx, `+${amount}`, x, y + size * .64, size * .36, { light: true, outline: '#81501e' });
+    ctx.restore();
+  }
+}
