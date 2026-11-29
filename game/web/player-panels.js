@@ -156,10 +156,27 @@ export function taskLayout(frame) {
   return { base, box, close: box(853, 145, 157, 152), start: box(240, 1065, 590, 168) };
 }
 
-export function drawTask(ctx, frame, title, price, drawCoin, drawPortrait) {
+export const taskOpenMs = 290;
+
+export function drawTask(ctx, frame, title, price, drawCoin, drawPortrait, elapsed) {
   const { base, box, start } = taskLayout(frame);
   const scale = base.scale;
   shade(ctx, frame);
+  const points = [[0, .74], [90, 1.075], [156, .965], [220, 1.025], [taskOpenMs, 1]];
+  const next = points.findIndex(([time]) => time > elapsed);
+  let bounce = 1;
+  if (next > 0) {
+    const [fromTime, fromScale] = points[next - 1];
+    const [toTime, toScale] = points[next];
+    const progress = Math.max(0, (elapsed - fromTime) / (toTime - fromTime));
+    bounce = fromScale + (toScale - fromScale) * (.5 - .5 * Math.cos(progress * Math.PI));
+  }
+  const centerX = base.x + base.w / 2;
+  const centerY = base.y + base.h / 2;
+  ctx.save();
+  ctx.translate(centerX, centerY);
+  ctx.scale(bounce, bounce);
+  ctx.translate(-centerX, -centerY);
   paintPlayerArt(ctx, 'task', base);
   const portrait = box(153, 383, 265, 253);
   ctx.save();
@@ -173,6 +190,7 @@ export function drawTask(ctx, frame, title, price, drawCoin, drawPortrait) {
   label(ctx, '开始', start.x + start.w * .34, start.y + start.h / 2, 70 * scale, textStyle);
   drawCoin(box(522, 1114, 84, 62));
   label(ctx, String(price), start.x + start.w * .70, start.y + start.h / 2, 68 * scale, textStyle);
+  ctx.restore();
 }
 
 export function warehouseLayout(frame) {
