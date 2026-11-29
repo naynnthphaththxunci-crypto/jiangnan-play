@@ -65,24 +65,27 @@ const fractures = [
   [[.54, .72], [1, .67], [1, 1], [.36, 1]],
 ]
 
-export const crateShakeMs = 105
-export const crateBreakMs = crateShakeMs + 330
+export const crateHopMs = 170
+export const crateBreakMs = crateHopMs + 330
 
 export function drawCrateBreak(ctx, cell, row, col, age) {
   if (age < 0 || age >= crateBreakMs) return
   const { name, box } = crateArt(cell, row, col)
-  if (age < crateShakeMs) {
-    const t = age / crateShakeMs
-    const shift = Math.sin(Math.PI * 4 * t) * Math.sin(Math.PI * t) * cell.w * .085
+  if (age < crateHopMs) {
+    const t = age / crateHopMs
+    const arch = 4 * t * (1 - t)
+    const lift = arch * cell.h * .22
+    const x = box.x + box.w / 2
+    const foot = box.y + box.h
     ctx.save()
-    ctx.translate(box.x + box.w / 2 + shift, box.y + box.h / 2)
-    ctx.rotate(shift / cell.w * .63)
-    ctx.translate(-box.x - box.w / 2, -box.y - box.h / 2)
+    ctx.translate(x, foot - lift)
+    ctx.scale(1 - .15 * arch, 1 + .20 * arch)
+    ctx.translate(-x, -foot)
     drawCrateCover(ctx, cell, row, col, false)
     ctx.restore()
     return
   }
-  const progress = (age - crateShakeMs) / (crateBreakMs - crateShakeMs)
+  const progress = (age - crateHopMs) / (crateBreakMs - crateHopMs)
   fractures.forEach((points, index) => {
     const [anchorX, anchorY] = points.reduce(([x, y], [px, py]) =>
       [x + px / points.length, y + py / points.length], [0, 0])

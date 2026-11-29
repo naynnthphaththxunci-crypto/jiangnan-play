@@ -14,7 +14,7 @@ export function syncReadyOrders(active, orders, isReady, now) {
 
 export function readyButtonScale(age) {
   const t = Math.max(0, age)
-  return 1 + 0.095 * (1 - Math.cos(t / 1120 * fullTurn)) / 2
+  return 1 + 0.095 * (1 - Math.cos(t / 820 * fullTurn)) / 2
 }
 
 export function paintReadyOrderGlow(ctx, guest, age) {
