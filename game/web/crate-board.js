@@ -65,12 +65,24 @@ const fractures = [
   [[.54, .72], [1, .67], [1, 1], [.36, 1]],
 ]
 
-export const crateBreakMs = 330
+export const crateShakeMs = 105
+export const crateBreakMs = crateShakeMs + 330
 
 export function drawCrateBreak(ctx, cell, row, col, age) {
-  const progress = age / crateBreakMs
-  if (progress < 0 || progress >= 1) return
+  if (age < 0 || age >= crateBreakMs) return
   const { name, box } = crateArt(cell, row, col)
+  if (age < crateShakeMs) {
+    const t = age / crateShakeMs
+    const shift = Math.sin(Math.PI * 4 * t) * Math.sin(Math.PI * t) * cell.w * .085
+    ctx.save()
+    ctx.translate(box.x + box.w / 2 + shift, box.y + box.h / 2)
+    ctx.rotate(shift / cell.w * .63)
+    ctx.translate(-box.x - box.w / 2, -box.y - box.h / 2)
+    drawCrateCover(ctx, cell, row, col, false)
+    ctx.restore()
+    return
+  }
+  const progress = (age - crateShakeMs) / (crateBreakMs - crateShakeMs)
   fractures.forEach((points, index) => {
     const [anchorX, anchorY] = points.reduce(([x, y], [px, py]) =>
       [x + px / points.length, y + py / points.length], [0, 0])
@@ -101,13 +113,18 @@ export function crateRewardButton(frame) {
 export function drawCrateReward(ctx, frame, reward, elapsed) {
   const bounce = Math.max(0, Math.min(1, elapsed / 270))
   const scale = 1 - (1 - bounce) ** 2 * Math.cos(bounce * Math.PI * 2.7)
-  const size = Math.min(105, frame.w * .25) * Math.max(.35, scale)
+  const size = Math.min(105, frame.w * .25)
   const midX = frame.w / 2
   const centerY = frame.h * .48
   const button = crateRewardButton(frame)
   ctx.save()
-  ctx.fillStyle = 'rgba(0,0,0,.8)'
+  const shade = Math.max(0, Math.min(1, elapsed / 240))
+  ctx.fillStyle = `rgba(0,0,0,${.8 * shade * shade * (3 - 2 * shade)})`
   ctx.fillRect(0, 0, frame.w, frame.h)
+  ctx.globalAlpha = Math.min(1, Math.max(0, elapsed / 130))
+  ctx.translate(midX, centerY)
+  ctx.scale(Math.max(.35, scale), Math.max(.35, scale))
+  ctx.translate(-midX, -centerY)
   ctx.textAlign = 'center'
   ctx.textBaseline = 'middle'
   ctx.fillStyle = '#fff0cc'

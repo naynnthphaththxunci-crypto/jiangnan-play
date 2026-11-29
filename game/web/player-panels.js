@@ -1,7 +1,7 @@
 const images = new Map();
 const assets = [
   'profile', 'glow', 'rename', 'effects-on', 'effects-off', 'music-on', 'music-off',
-  'hint-on', 'hint-off', 'save', 'check', 'xp-empty', 'xp-full', 'level', 'gift',
+  'hint-on', 'hint-off', 'tutorial-arrow', 'save', 'check', 'xp-empty', 'xp-full', 'level', 'gift',
   'task', 'hammer-frame', 'hammer-head', 'default-avatar', 'warehouse',
   ...Array.from({ length: 6 }, (_, index) => `avatar-${index + 1}`),
 ];

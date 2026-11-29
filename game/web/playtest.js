@@ -2,7 +2,7 @@ import { loadPlayerArt, paintPlayerArt, profileLayout, profileSettings, drawProf
   taskLayout, drawTask, warehouseLayout, drawWarehouse, drawMainTaps, scaleBox, hammerJump, hammerJumpMs, drawStoryXp, storyXpFlightMs, rewardFlightPose, rewardFlightMs, rewardStaggerMs, taskOpenMs } from './player-panels.js';
 import { paintReadyOrderGlow, readyButtonScale, syncReadyOrders } from './order-ready-effects.js'
 import { crateReward, crateRewardButton, drawCrateBreak, drawCrateCover, drawCrateReward,
-  drawPaperCoin, loadCrateArt, crateBreakMs } from './crate-board.js'
+  drawPaperCoin, loadCrateArt, crateBreakMs, crateShakeMs } from './crate-board.js'
 import openingBoard from './opening-board.js'
 import { allowsFirstOrderDrop, firstOrderAction, sameCell } from './first-order-tutorial.js'
 import { drawAtScale, drawMergeSparkles, drawProducerSparkles, drawSpawnLanding, mergeScale, producerEnergyBadgeRect, producerTapDuration, producerTapScale, spawnDuration, spawnLandingPoint, spawnPose } from './board-motion.js'
@@ -116,7 +116,7 @@ Zv(e)}function drawStoryHammer({ctx,frame,fx,realNow}) {
   paintPlayerArt(ctx,'hammer-head',jumping?box:scaleBox(box,1+.065*Math.sin(elapsed/165)));
   ctx.restore();
 }
-function roundedGuide(env, box, handBox = box) {
+function roundedGuide(env, box, handBox = box, arrow = false) {
   const {ctx,frame,realNow} = env;
   const margin = Math.max(5,frame.w*.017);
   const target = {x: Math.max(2,box.x-margin),y:Math.max(2,box.y-margin),
@@ -128,7 +128,29 @@ function roundedGuide(env, box, handBox = box) {
   ctx.roundRect(target.x,target.y,target.w,target.h,Math.min(18,margin*2));
   ctx.fill('evenodd');
   ctx.restore();
-  zy(ctx,Math.min(frame.w*.89,handBox.x+handBox.w*.53),handBox.y+handBox.h*.56+Math.sin(realNow/155)*5,frame.w*.12);
+  if(arrow) {
+    const width=Math.min(86,frame.w*.23);
+    const drift=4*Math.sin(realNow/150);
+    paintPlayerArt(ctx,'tutorial-arrow',{x:handBox.x-width+width*.14+drift,
+      y:handBox.y+handBox.h*.40-width*.32,w:width,h:width*.64});
+  }
+  const beat=(realNow%1050)/1050;
+  const down=beat<.29?M(beat/.29):beat<.38?1:beat<.61?1-M((beat-.38)/.23):0;
+  const x=Math.min(frame.w*.89,handBox.x+handBox.w*.53);
+  const y=handBox.y+handBox.h*.51;
+  if(beat>=.29&&beat<.52){
+    const ripple=(beat-.29)/.23;
+    ctx.save();
+    ctx.globalAlpha=.65*(1-ripple);
+    ctx.strokeStyle='#fff4be';
+    ctx.lineWidth=2;
+    ctx.beginPath();
+    ctx.arc(x,y,3+11*ripple,0,Math.PI*2);
+    ctx.stroke();
+    ctx.restore();
+  }
+  const lift=(1-down)*Math.min(9,frame.w*.023);
+  zy(ctx,x+lift*.7,y+lift,Math.max(44,frame.w*.12)*(1.09-.09*down));
 }
 function storyMarkerBox(frame, state, cfg, camera) {
   if (frame.mode!=='house' || !state.storyMarkerTask || state.storyMarkerTask!==Wm(state,cfg)?.id
@@ -163,7 +185,7 @@ function drawPlayerPanels(env) {
   if(marker&&!env.profile&&!env.modal&&!env.curtain)drawStoryMarker(env,marker);
   if (frame.mode==='house' && state.firstStoryReturn && !state.storyXpPending && !Ff(state) && !state.buildStory) {
     const box=ce(frame).build;
-    roundedGuide(env,box);
+    roundedGuide(env,box,box,true);
   }
   if (env.profile) drawProfile(ctx,frame,state,env.profile,_m(cfg,state.level),realNow);
   if (env.warehouse) drawWarehouse(ctx,frame,state.pending,env.warehouse.page,
@@ -233,8 +255,11 @@ function paintBoardPiece(ctx, cfg, item, box, artBox, scale, now, unlimited, fal
 function Ay(e){let{ctx:t,frame:n,state:r,cfg:i,realNow:a,animNow:o,fx:s}=e;if(n.board.cell<=0)return;let c=i.boardTheme,l=Sy(s),u=new Set,d=Bp(r),f=new Set(d.check),p=new Set(d.ready),m=new Set(yh(r).map(e=>`${e.row},${e.col}`)),h=n.mode===`board`,readyBadges=[];if(!h){let e=n.orderClip.h>0?n.orderClip.y+n.orderClip.h:n.hud.y+n.hud.h,r=n.dock.h>0?n.dock.y:n.h;t.fillStyle=c.mat,t.fillRect(0,e,n.w,Math.max(0,r-e))}for(let d=0;d<9;d++)for(let g=0;g<7;g++){let _=vy(n,d,g),v=`${d},${g}`,y=Math.max(6,(_.w-4)*.18);h||(X(t,_.x+2,_.y+2,_.w-4,_.h-4,y),t.fillStyle=(d+g)%2==0?c.cellLight:c.cellDark,t.fill(),t.lineWidth=1,t.strokeStyle=c.cellLine,t.stroke()),p.has(v)&&!l.has(v)&&yy(t,_);let b=s.hover?.kind===`cell`&&s.hover.row===d&&s.hover.col===g;(u.has(v)||b)&&(t.save(),X(t,_.x+1.5,_.y+1.5,_.w-3,_.h-3,Math.max(4,_.w*.08)),t.lineWidth=2.5,t.strokeStyle=b&&s.hover?.kind===`cell`&&s.hover.merge?Y.energy:Y.gold,t.stroke(),t.restore());let x=V(r,d,g),S=r.board[d][g],ee=Md(r,i);if(x&&!S){if(x.cover===`gift`){let e=gy(x);e&&iy(t,i,e,_,1,.45,a),t.fillStyle=`rgba(180,140,60,0.45)`,X(t,_.x+3,_.y+3,_.w-6,_.h-6,6),t.fill();let n=x.giftUntil==null?0:x.giftUntil-a;Z(t,x.giftUntil==null?`礼物`:n>0?ft(n):`可开`,_.x+_.w/2,_.y+_.h*.72,Math.max(9,_.w*.16),Y.ink)}else {
   const cell=oe(n.board,T(n.board),d,g);
   const half=x.veil==='half';
-  if(half)Oy(t,i,x,cell,a);
-  drawCrateCover(t,cell,d,g,half);
+  const shaking=s.crateBreaks?.some(spot=>spot.row===d&&spot.col===g&&a-spot.at<crateShakeMs);
+  if(!shaking){
+    if(half)Oy(t,i,x,cell,a);
+    drawCrateCover(t,cell,d,g,half);
+  }
 }if(m.has(v)){let e=Math.max(0,Math.min(1,i.economy.lockPulse||0)),n=.5+.5*Math.sin(a/540);t.lineWidth=2.4+e*2.4*n,t.strokeStyle=`rgba(44,122,88,${.55+.4*e*n})`,X(t,_.x+2,_.y+2,_.w-4,_.h-4,6),t.stroke()}continue}if(!S||l.has(v))continue;let C=s.pops.find(e=>e.row===d&&e.col===g),w=C?(C.merge?mergeScale(o-C.birth,C.dur):_e(o-C.birth,C.dur)):1;if(C&&!C.merge){let e=o-C.birth,n=Math.max(0,1-e/160);n>0&&(t.beginPath(),t.fillStyle=`rgba(255,250,243,${n*.7})`,t.arc(_.x+_.w/2,_.y+_.h*.4,_.w*.28,0,Math.PI*2),t.fill())}const tap = s.producerTaps.get(S.uid)
 const selected = e.selected?.row === d && e.selected?.col === g
 const producer = S.kind === 'producer'
@@ -398,7 +423,7 @@ for(const coin of i.coins){
   Q(ctx, frame.tunerEnergy, '获得 100 体力', 'ghost');
   Q(ctx, frame.tunerWipe, confirmReset ? '确认清空进度？' : '清空进度，从剧情重开', 'primary');
 }
-var jb=`jiangnan.save.v1`;function Mb(e){let t=st(),n=Cf(e.now(),t),r=e.storageGet(jb);if(r){let e=gh(r,t);if(e){n=e;syncRecordedOrders(n,t)}}cp(n,t);let i=()=>Math.random();bm(n,t,i),_f(n,e.now());let a=he(),o=I_(()=>e.audio()),s=F_(()=>e.audio());let profileDraft=null, warehouse=null, panelPointer=null;
+const jb=location.pathname.includes('/playtest/')?'jiangnan.shared-playtest.save.v1':'jiangnan.save.v1';function Mb(e){let t=st(),n=Cf(e.now(),t),r=e.storageGet(jb);if(r){let e=gh(r,t);if(e){n=e;syncRecordedOrders(n,t)}}cp(n,t);let i=()=>Math.random();bm(n,t,i),_f(n,e.now());let a=he(),o=I_(()=>e.audio()),s=F_(()=>e.audio());let profileDraft=null, warehouse=null, panelPointer=null;
 function syncAudioPreferences() {
   const {effects,music}=profileSettings(n);
   s.setMuted(!music);
@@ -468,7 +493,7 @@ function grantStoryXp() {
   F({ok:true,events:bm(n,t,i)});
   A();
 }
-function crateRewardReady() { return a.crateRewardAt!=null&&e.now()-a.crateRewardAt>=200; }
+function crateRewardReady() { return a.crateRewardAt!=null&&e.now()-a.crateRewardAt>=270; }
 function dismissCrateReward() {
   n.crateRewards.shift();
   a.crateRewardAt=n.crateRewards.length?e.now():null;
