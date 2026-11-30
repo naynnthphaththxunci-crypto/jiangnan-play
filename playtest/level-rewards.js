@@ -186,9 +186,8 @@ export function drawDiamondFlight(ctx, frame, age, image) {
     const progress = (age - index * diamondDelay) / diamondTravel
     if (progress < 0 || progress >= 1) continue
     const travel = progress * progress * (3 - 2 * progress)
-    const spread = Math.sin(Math.PI * travel) * (index - (diamondCount - 1) / 2) * 15
-    const x = fromX + (toX - fromX) * travel + spread
-    const y = fromY + (toY - fromY) * travel - Math.sin(Math.PI * travel) * (20 + index % 3 * 9)
+    const x = fromX + (toX - fromX) * travel
+    const y = fromY + (toY - fromY) * travel
     const w = Math.min(42, frame.w * .11) * (progress < .23 ? .63 + 2.2 * progress : 1.136 - .9 * (progress - .23))
     const h = w * image.naturalHeight / image.naturalWidth
     ctx.drawImage(image, x - w / 2, y - h / 2, w, h)

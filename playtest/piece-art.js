@@ -8,6 +8,10 @@ for (const level of Object.keys(paperCratePlacements)) {
   suppliedProducerAssets[`./assets/producers/toy_${level}.png`] =
     new URL(path, import.meta.url).href
 }
+for (let level = 1; level <= 10; level++) {
+  suppliedProducerAssets[`./assets/producers/dog_${level}.png`] =
+    new URL(`./diting-nest/${level}.png`, import.meta.url).href
+}
 const suppliedProducers = { ...producerPlacements, toy: paperCratePlacements }
 
 export { suppliedItemAssets, suppliedItems, suppliedProducerAssets, suppliedProducers }
