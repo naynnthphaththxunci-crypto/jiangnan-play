@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>棋子回弹调节</title>
+<style>
+:root{color-scheme:dark;font:16px system-ui,sans-serif;background:#16131d;color:#f4edf9}
+body{margin:0 auto;max-width:1020px;padding:24px}
+h1{font-size:24px;margin:0 0 8px}p{margin:0 0 16px;color:#d0c3dc}
+main{display:grid;grid-template-columns:minmax(0,1fr) 230px;gap:16px}
+section,aside{background:#231c2d;border:1px solid #483953;border-radius:14px;padding:14px}
+svg{display:block;width:100%;height:auto;background:#191520;border-radius:8px;touch-action:none;user-select:none}
+svg text{fill:#bdacc9;font-size:13px} .grid{stroke:#3c3047}.baseline{stroke:#79628b}.curve{fill:none;stroke:#c3a0ff;stroke-width:3}.handle-line{stroke:#ebba6d;pointer-events:none}
+[data-kind]{cursor:grab;stroke:#191520;stroke-width:2;fill:#c3a0ff}[data-kind]:focus{stroke:white}[data-kind="handle"]{fill:#ebba6d}
+.controls{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:12px}
+button,select,input,a{font:inherit}button,select,input{background:#32263f;color:inherit;border:1px solid #655172;border-radius:7px;padding:7px 10px}button{cursor:pointer}button.primary{background:#c3a0ff;color:#21152f;font-weight:700}
+a{color:#dfc4ff}.preview{display:grid;place-items:center;width:100%;min-height:160px;background:#e6bf9e;border:0;padding:0}.preview img{width:100px;height:100px;object-fit:contain;transform-origin:50% 58%;pointer-events:none}
+table{width:100%;border-collapse:collapse;margin-top:10px}th,td{text-align:left;padding:4px}input{width:62px}output{display:block;min-height:1.5em;color:#e7d1ff;margin-top:8px}
+@media(max-width:680px){body{padding:12px}main{grid-template-columns:1fr}.preview{min-height:130px}}
+</style>
+<script type="module" src="./piece-tap-tuner.js"></script>
+</head>
+<body>
+<h1>棋子回弹调节</h1>
+<p>紫点横拖改时间，竖拖改大小。橙色手柄调每段的进入和离开速度。</p>
+<main>
+<section aria-label="缩放曲线">
+<svg id="graph" viewBox="0 0 660 310" aria-label="缩放随时间变化的曲线"></svg>
+<div class="controls"><label>时间轴 <select id="range"><option value="400">400 ms</option><option value="800">800 ms</option><option value="1500">1500 ms</option></select></label></div>
+<table><thead><tr><th>关键帧</th><th>时间 / ms</th><th>大小 / %</th></tr></thead><tbody id="frames"></tbody></table>
+</section>
+<aside aria-label="预览和保存">
+<button class="preview" id="preview" aria-label="点击棋子预览"><img src="./paper-crate/5.webp" alt="纸扎箱"></button>
+<div class="controls"><button id="play">播放</button><label>速度 <select id="speed"><option value="1">1×</option><option value=".5">0.5×</option><option value=".25">0.25×</option></select></label></div>
+<div class="controls"><button class="primary" id="save">保存到本地棋盘</button><button id="reset">恢复当前默认</button><button id="export">导出参数</button></div>
+<output id="status" aria-live="polite"></output>
+<a href="./?v=piece-tap-tuner">打开本地棋盘</a>
+</aside>
+</main>
+</body>
+</html>

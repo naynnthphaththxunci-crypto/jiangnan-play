@@ -2,22 +2,7 @@ const unit = value => Math.min(1, Math.max(0, value))
 const ease = value => value * value * (3 - 2 * value)
 const mix = (from, to, progress) => from + (to - from) * progress
 
-export const producerTapDuration = 240
-
-export function producerTapScale(age, strength, initialScale = 1) {
-  const t = unit(age / producerTapDuration)
-  const amount = Math.min(0.14, Math.max(0, strength))
-  if (t < 0.24) return mix(initialScale, 1 - amount, ease(t / 0.24))
-  if (t < 0.54) return mix(1 - amount, 1 + amount * 1.35, ease((t - 0.24) / 0.30))
-  return mix(1 + amount * 1.35, 1, ease((t - 0.54) / 0.46))
-}
-
-export function mergeScale(age, duration) {
-  const t = unit(age / duration)
-  if (t < 0.38) return mix(0.8, 1.18, ease(t / 0.38))
-  if (t < 0.72) return mix(1.18, 0.97, ease((t - 0.38) / 0.34))
-  return mix(0.97, 1, ease((t - 0.72) / 0.28))
-}
+export { pieceTapDuration, pieceTapScale } from './piece-tap-curve.js'
 
 export const spawnLandingPoint = 0.68
 
@@ -152,6 +137,87 @@ export function drawMergeSparkles(ctx, box, age, duration) {
   for (const [dx, dy, size] of mergeStars) {
     paintStar(ctx, x + dx * box.w * spread, y + dy * box.h * spread,
       box.w * size * (0.75 + 0.25 * Math.sin(Math.PI * t)), opacity)
+  }
+  ctx.restore()
+}
+
+export const vortexCloseMs = 230
+
+export function vortexOpenness(vortex, now) {
+  const target = vortex.closing ? 0 : 1
+  const duration = vortex.closing ? vortexCloseMs : 320
+  return mix(vortex.from, target, ease(unit((now - vortex.changed) / duration)))
+}
+
+export function drawMergeVortex(ctx, cell, age, openness) {
+  if (openness <= 0) return
+  const strength = Math.sqrt(openness)
+  const radius = cell.w * (.77 + .035 * Math.sin(age / 210))
+  const turn = age / 620
+  ctx.save()
+  ctx.translate(cell.x + cell.w / 2, cell.y + cell.h * .51)
+  const size = mix(.38, 1, openness)
+  ctx.scale(size, size * .86)
+  ctx.globalAlpha *= strength
+
+  // Let the light establish the portal before the dark center becomes visible.
+  ctx.save()
+  ctx.globalAlpha *= ease(unit((openness - .46) / .54))
+
+  const glow = ctx.createRadialGradient(0, 0, 0, 0, 0, radius * 1.45)
+  glow.addColorStop(0, '#120b20')
+  glow.addColorStop(.33, '#211035')
+  glow.addColorStop(.52, '#55288edb')
+  glow.addColorStop(.77, '#9c63e67a')
+  glow.addColorStop(1, '#b489ff00')
+  ctx.fillStyle = glow
+  ctx.fillRect(-radius * 1.45, -radius * 1.45, radius * 2.9, radius * 2.9)
+  ctx.restore()
+
+  const wind = ctx.createRadialGradient(0, 0, 0, 0, 0, radius * 1.55)
+  wind.addColorStop(0, '#b779ff00')
+  wind.addColorStop(.26, '#9b57ff15')
+  wind.addColorStop(.36, '#d3a3ffdc')
+  wind.addColorStop(.50, '#eddaffee')
+  wind.addColorStop(.72, '#bb8cfbd1')
+  wind.addColorStop(1, '#b58cff00')
+  ctx.fillStyle = wind
+
+  // Each tapered gust curls inward as it travels, with staggered lifetimes.
+  for (let index = 0; index < 9; index++) {
+    const phase = (age / (920 + index * 31) + index * .173) % 1
+    const angle = index * 2.4 + turn + phase * 2.15
+    const head = 1.45 - 1.09 * phase
+    const length = .38 + (index % 3) * .11
+    ctx.beginPath()
+    for (const edge of [1, -1]) {
+      for (let point = 0; point <= 16; point++) {
+        const t = (edge === 1 ? point : 16 - point) / 16
+        const distance = radius * (head + length * t + edge * .095 * Math.sin(t * Math.PI))
+        const direction = angle - 1.25 * t
+        const x = Math.cos(direction) * distance
+        const y = Math.sin(direction) * distance
+        if (edge === 1 && point === 0) ctx.moveTo(x, y)
+        else ctx.lineTo(x, y)
+      }
+    }
+    ctx.closePath()
+    ctx.save()
+    ctx.globalAlpha *= Math.sin(phase * Math.PI) * (index % 3 === 0 ? .95 : .63)
+    ctx.fill()
+    ctx.restore()
+  }
+
+  const starAlpha = ctx.globalAlpha
+  ctx.shadowColor = '#ba87ff'
+  ctx.shadowBlur = cell.w * .075
+  for (let index = 0; index < 11; index++) {
+    const t = (age / (1020 + index * 35) + index * .137) % 1
+    const angle = index * 2.4 + turn + t * 1.9
+    const distance = radius * (1.48 - 1.1 * t)
+    const twinkle = Math.sin(t * Math.PI) * (.45 + .55 * Math.sin(t * Math.PI * 4) ** 2)
+    paintStar(ctx, Math.cos(angle) * distance, Math.sin(angle) * distance,
+      radius * (.045 + .044 * twinkle) * (index % 3 === 0 ? 1.28 : .77), starAlpha * twinkle, false)
   }
   ctx.restore()
 }

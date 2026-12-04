@@ -1,31 +1,39 @@
-import { assets as suppliedItemAssets, placements as suppliedItems } from './piece-items.js?v=1'
-import { assets as producerAssets, placements as producerPlacements } from './piece-producers.js?v=1'
-import { paperCratePlacements } from './paper-crate/placements.js'
+import { items as suppliedItems, producers as suppliedProducers } from './hainan-art/placements.js'
 
-const suppliedProducerAssets = { ...producerAssets }
-for (const level of Object.keys(paperCratePlacements)) {
-  const path = `./paper-crate/${level}.webp`
-  suppliedProducerAssets[`./assets/producers/toy_${level}.png`] =
-    new URL(path, import.meta.url).href
+function assetUrls(chains, directory) {
+  return Object.fromEntries(Object.entries(chains).flatMap(([id, levels]) =>
+    Object.entries(levels).map(([level, placement]) => [
+      `./assets/${directory}/${id}_${level}.png`,
+      new URL(`./hainan-art/${placement.asset}`, import.meta.url).href,
+    ])))
 }
-for (let level = 1; level <= 10; level++) {
-  suppliedProducerAssets[`./assets/producers/dog_${level}.png`] =
-    new URL(`./diting-nest/${level}.png`, import.meta.url).href
-}
-const suppliedProducers = { ...producerPlacements, toy: paperCratePlacements }
 
+const suppliedItemAssets = assetUrls(suppliedItems, 'items')
+const suppliedProducerAssets = assetUrls(suppliedProducers, 'producers')
 export { suppliedItemAssets, suppliedItems, suppliedProducerAssets, suppliedProducers }
 
 export const suppliedLineNames = {
-  food: '亡魂档案',
-  meat: '阳间遗物',
-  bev: '安魂茶',
-  mint: '孟婆汤',
-  toy: '纸扎家具',
-  wand: '纸扎玩意',
-  bed: '引魂莲',
-  plant: '守夜果',
-  fish: '糯米供食',
+  food: '烤面包',
+  meat: '海南方糕',
+  bev: '冷饮冰沙',
+  mint: '清补凉',
+  toy: '早茶点心',
+  wand: '海南粉汤',
+  bed: '海南文昌鸡',
+  plant: '椰子蛋糕',
+  fish: '海南海鲜',
+  dog: '招财猫摆件',
+}
+
+export const suppliedProducerNames = {
+  food: '点心餐车',
+  bev: '冷饮机',
+  toy: '蒸煮炉',
+  bed: '文昌鸡舍',
+  boat: '捕鱼船',
+  net: '鲜货冰箱',
+  plant: '椰子树',
+  dog: '招财猫神龛',
 }
 
 const levels = [...Object.values(suppliedItems), ...Object.values(suppliedProducers)]

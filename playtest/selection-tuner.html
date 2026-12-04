@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>选中框动画调节</title>
+<link rel="stylesheet" href="./motion-tuner.css">
+<script type="module" src="./selection-tuner.js"></script>
+</head>
+<body>
+<h1>选中框动画调节</h1>
+<main>
+<section>
+<form id="motion">
+<fieldset id="enter"><legend>入场</legend></fieldset>
+<fieldset id="breath"><legend>持续呼吸</legend><p>一轮时长设为 0 就会停在入场结束状态。</p></fieldset>
+</form>
+</section>
+<aside>
+<button class="preview" id="preview" aria-label="点击棋子重播选中框"><canvas width="240" height="200"></canvas></button>
+<div class="controls"><button id="play">重播入场</button><label>速度 <select id="speed"><option value="1">1×</option><option value=".5">0.5×</option><option value=".25">0.25×</option></select></label></div>
+<div class="controls"><button class="primary" id="save">保存到本地棋盘</button><button id="reset">恢复默认</button><button id="export">导出参数</button></div>
+<output id="status" aria-live="polite"></output>
+<a href="./?v=selection-motion">打开本地棋盘</a>
+</aside>
+</main>
+</body>
+</html>

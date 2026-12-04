@@ -10,7 +10,7 @@ const names = [
 export function loadCrateArt() {
   return names.map(name => {
     const image = new Image()
-    image.src = new URL(`./crate-art/${name}.webp`, import.meta.url).href
+    image.src = new URL(name.startsWith('box-') ? `./hainan-ui/cover-${name.slice(4)}.webp` : `./crate-art/${name}.webp`, import.meta.url).href
     images.set(name, image)
     return image
   })
@@ -32,8 +32,14 @@ function paint(ctx, name, box) {
 }
 
 function crateArt(cell, row, col) {
-  const [variant, ...placement] = boxPlacements[`${row},${col}`] ?? [5, .035, -.22, .965, 1.27]
-  return { name: `box-${variant}`, box: relativeBox(cell, placement) }
+  const variant = boxPlacements[`${row},${col}`]?.[0] ?? 5
+  const name = `box-${variant}`
+  const image = images.get(name)
+  const size = Math.min(cell.w, cell.h) * .98
+  const ratio = size / Math.max(image?.naturalWidth || 1, image?.naturalHeight || 1)
+  const w = (image?.naturalWidth || 1) * ratio
+  const h = (image?.naturalHeight || 1) * ratio
+  return { name, box: { x: cell.x + (cell.w - w) / 2, y: cell.y + (cell.h - h) / 2, w, h } }
 }
 
 export function drawCrateCover(ctx, cell, row, col, half) {

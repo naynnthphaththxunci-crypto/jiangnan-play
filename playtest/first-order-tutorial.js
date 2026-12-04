@@ -11,7 +11,7 @@ function foodProduct(item, level) {
 }
 
 export function firstOrderAction(state) {
-  if (state.lesson !== 'focus') return null
+  if (state.lesson !== 'focus' || state.discoveryDone) return null
 
   const lock = state.locks.find(lock => sameCell(lock, unlockCell))
   if (!foodProduct(lock?.buried, partLevel)) return null

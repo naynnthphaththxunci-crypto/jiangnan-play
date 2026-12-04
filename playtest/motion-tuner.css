@@ -1,0 +1,12 @@
+:root{color-scheme:dark;font:16px system-ui,sans-serif;background:#16131d;color:#f4edf9}
+body{margin:0 auto;max-width:840px;padding:24px}h1{font-size:24px;margin:0 0 16px}
+main{display:grid;grid-template-columns:minmax(0,1fr) minmax(230px, .8fr);gap:16px}
+section,aside{background:#231c2d;border:1px solid #483953;border-radius:14px;padding:16px}
+fieldset{border:1px solid #655172;border-radius:9px;margin:0 0 14px;padding:8px 12px}
+label{display:grid;grid-template-columns:1fr 85px 24px;align-items:center;gap:8px;margin:8px 0}
+button,input,select{font:inherit;background:#32263f;color:inherit;border:1px solid #655172;border-radius:7px;padding:7px}
+button{cursor:pointer}.primary{background:#c3a0ff;color:#21152f;font-weight:700}
+.preview{width:100%;padding:0;display:grid;place-content:center;background:#e6bf9e;overflow:hidden}canvas{display:block;max-width:100%}
+.controls{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:10px 0} .controls label{display:flex;margin:0}
+output{display:block;min-height:1.5em;color:#e7d1ff}a{color:#dfc4ff}
+@media(max-width:650px){body{padding:12px}main{grid-template-columns:1fr}aside{grid-row:1}}

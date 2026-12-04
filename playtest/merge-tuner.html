@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>棋子合成动画调节</title>
+<link rel="stylesheet" href="./motion-tuner.css">
+<script type="module" src="./merge-tuner.js"></script>
+</head>
+<body>
+<h1>棋子合成动画调节</h1>
+<main>
+<section>
+<form id="motion">
+<fieldset><legend>合成节奏</legend></fieldset>
+</form>
+</section>
+<aside>
+<button class="preview" id="preview" aria-label="点击预览合成动画"><canvas width="280" height="200"></canvas></button>
+<div class="controls"><button id="play">重播合成</button><label>速度 <select id="speed"><option value="1">1×</option><option value=".5">0.5×</option><option value=".25">0.25×</option></select></label></div>
+<div class="controls"><button class="primary" id="save">保存到本地棋盘</button><button id="reset">恢复默认</button><button id="export">导出参数</button></div>
+<output id="status" aria-live="polite"></output>
+<a href="./?v=merge-motion">打开本地棋盘</a>
+</aside>
+</main>
+</body>
+</html>

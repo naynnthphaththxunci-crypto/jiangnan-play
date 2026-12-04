@@ -8,7 +8,7 @@ export function revealTeapotLocks(state) {
     if (lock.buried.kind === 'producer' && lock.buried.id === 'bev') lock.veil = 'half'
   }
   state.notice = {
-    text: '领取奖励栏的 1 级茶壶，再与棋盘上的茶壶合成。4 级可以泡安魂茶，5 级可以出孟婆汤。',
+    text: '领取奖励栏的 1 级冷饮机，再与棋盘上的冷饮机合成。4 级可以出冷饮冰沙，5 级可以出清补凉。',
   }
 }
 
