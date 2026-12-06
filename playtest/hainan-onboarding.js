@@ -202,12 +202,416 @@ const layout = {
     1647,
     649,
     314
+  ],
+  "chapter2-0-bubble": [
+    337,
+    -1848,
+    649,
+    314
+  ],
+  "chapter2-0-portrait": [
+    47,
+    -1882,
+    264,
+    382
+  ],
+  "chapter2-1-bubble": [
+    95,
+    -1439,
+    649,
+    314
+  ],
+  "chapter2-1-portrait": [
+    765,
+    -1453,
+    292,
+    373
+  ],
+  "chapter2-2-bubble": [
+    337,
+    -968,
+    649,
+    314
+  ],
+  "chapter2-2-portrait": [
+    47,
+    -1002,
+    264,
+    382
+  ],
+  "chapter2-4-bubble": [
+    95,
+    206,
+    649,
+    314
+  ],
+  "chapter2-4-portrait": [
+    765,
+    192,
+    292,
+    373
+  ],
+  "chapter2-5-bubble": [
+    339,
+    609,
+    649,
+    314
+  ],
+  "chapter2-5-portrait": [
+    46,
+    625,
+    264,
+    328
+  ],
+  "chapter2-6-bubble": [
+    337,
+    1044,
+    649,
+    314
+  ],
+  "chapter2-6-portrait": [
+    47,
+    1010,
+    264,
+    382
+  ],
+  "chapter2-3": [
+    0,
+    -572,
+    1080,
+    748
+  ],
+  "chapter2-7": [
+    0,
+    1387,
+    1080,
+    748
+  ],
+  "task-02": [
+    120,
+    560,
+    840,
+    1330
+  ],
+  "chapter2-hammer": [
+    25,
+    465,
+    176,
+    221
+  ],
+  "chapter2-invite": [
+    216,
+    319,
+    826,
+    370
+  ],
+  "chapter2-board": [
+    0,
+    0,
+    1080,
+    2340
+  ],
+  "coconut-badge": [
+    39,
+    384,
+    1024,
+    453
+  ],
+  "starter-chest": [
+    147,
+    628,
+    779,
+    761
+  ],
+  "reward-guide-bubble": [
+    337,
+    -1848,
+    649,
+    314
+  ],
+  "starter-diamond": [
+    0,
+    0,
+    70,
+    63
+  ],
+  "task-03": [
+    120,
+    560,
+    840,
+    1330
+  ],
+  "welcome-0-bubble": [
+    357,
+    1313,
+    688,
+    332
+  ],
+  "welcome-0-portrait": [
+    49,
+    1294,
+    280,
+    388
+  ],
+  "welcome-1-bubble": [
+    357,
+    1598,
+    688,
+    332
+  ],
+  "welcome-1-portrait": [
+    49,
+    1579,
+    280,
+    388
+  ],
+  "welcome-2-bubble": [
+    357,
+    1598,
+    688,
+    332
+  ],
+  "welcome-2-portrait": [
+    49,
+    1579,
+    280,
+    388
+  ],
+  "welcome-dock": [
+    201,
+    2087,
+    688,
+    188
+  ],
+  "welcome-alert": [
+    836,
+    2069,
+    69,
+    71
+  ],
+  "welcome-hourglass": [
+    744,
+    2122,
+    92,
+    118
+  ],
+  "chapter3-0-bubble": [
+    95,
+    -247,
+    649,
+    314
+  ],
+  "chapter3-0-portrait": [
+    765,
+    -225,
+    280,
+    322
+  ],
+  "chapter3-1-bubble": [
+    337,
+    224,
+    649,
+    314
+  ],
+  "chapter3-1-portrait": [
+    47,
+    190,
+    264,
+    382
+  ],
+  "chapter3-2-bubble": [
+    95,
+    645,
+    649,
+    314
+  ],
+  "chapter3-2-portrait": [
+    765,
+    667,
+    280,
+    322
+  ],
+  "chapter3-3-bubble": [
+    337,
+    1063,
+    649,
+    314
+  ],
+  "chapter3-3-portrait": [
+    47,
+    1029,
+    264,
+    382
+  ],
+  "chapter3-4": [
+    0,
+    1401,
+    1080,
+    720
+  ],
+  "chapter3-skip": [
+    821,
+    2135,
+    213,
+    106
+  ],
+  "chapter3-continue": [
+    343,
+    2114,
+    393,
+    149
+  ],
+  "task-04": [
+    73,
+    560,
+    887,
+    1330
+  ],
+  "chapter4-0-bubble": [
+    95,
+    -4333,
+    649,
+    314
+  ],
+  "chapter4-0-portrait": [
+    760,
+    -4309,
+    320,
+    321
+  ],
+  "chapter4-1-bubble": [
+    337,
+    -3862,
+    649,
+    314
+  ],
+  "chapter4-1-portrait": [
+    47,
+    -3896,
+    264,
+    382
+  ],
+  "chapter4-2-bubble": [
+    95,
+    -3438,
+    649,
+    314
+  ],
+  "chapter4-2-portrait": [
+    760,
+    -3414,
+    320,
+    321
+  ],
+  "chapter4-3-bubble": [
+    311,
+    -3124,
+    622,
+    389
+  ],
+  "chapter4-3-portrait": [
+    47,
+    -2959,
+    264,
+    382
+  ],
+  "chapter4-4": [
+    0,
+    -2557,
+    1080,
+    750
+  ],
+  "chapter4-5-bubble": [
+    337,
+    -1749,
+    649,
+    314
+  ],
+  "chapter4-5-portrait": [
+    47,
+    -1783,
+    264,
+    382
+  ],
+  "chapter4-6-bubble": [
+    95,
+    -1328,
+    649,
+    314
+  ],
+  "chapter4-6-portrait": [
+    760,
+    -1304,
+    320,
+    321
+  ],
+  "chapter4-7-bubble": [
+    95,
+    -899,
+    649,
+    314
+  ],
+  "chapter4-7-portrait": [
+    760,
+    -875,
+    320,
+    321
+  ],
+  "chapter4-8": [
+    0,
+    -516,
+    1080,
+    744
+  ],
+  "chapter4-9-bubble": [
+    95,
+    262,
+    649,
+    314
+  ],
+  "chapter4-9-portrait": [
+    760,
+    286,
+    320,
+    321
+  ],
+  "chapter4-10-bubble": [
+    337,
+    651,
+    649,
+    314
+  ],
+  "chapter4-10-portrait": [
+    47,
+    617,
+    264,
+    382
+  ],
+  "chapter4-11-bubble": [
+    337,
+    1079,
+    649,
+    314
+  ],
+  "chapter4-11-portrait": [
+    47,
+    1045,
+    264,
+    382
   ]
 }
 
+// Reuse the white-shirt portrait exported from the chapter 3 PSD in early dialogue.
+const maiYanPortrait = 'chapter3-1-portrait'
+const earlierMaiYanPortraits = new Set([
+  'intro-portrait',
+  ...Array.from({length: 6}, (_, index) => `guide-0${index + 1}-portrait`),
+  'line-1-portrait', 'line-2-portrait', 'line-4-portrait',
+])
 const art = new Map()
 if (typeof Image === 'function') {
   for (const name of Object.keys(layout)) {
+    if (earlierMaiYanPortraits.has(name)) continue
     const image = new Image()
     image.src = new URL(`./onboarding-art/${name}.webp`, import.meta.url).href
     art.set(name, image)
@@ -220,7 +624,6 @@ if (typeof FontFace === 'function') {
 
 export const cleaningMs = 2000
 export const storyLineCount = 6
-const storyPitch = [0, 422, 873, 1318, 1726, 2171]
 
 export function designBox(frame, x, y, w, h) {
   const scale = Math.min(frame.w / 1080, frame.h / 2340)
@@ -231,9 +634,20 @@ export function onboardingBox(frame, name) {
   return designBox(frame, ...layout[name])
 }
 
+export function onboardingImage(name) {
+  const image = art.get(earlierMaiYanPortraits.has(name) ? maiYanPortrait : name)
+  return image?.naturalWidth ? image : null
+}
+
 export function paintOnboarding(ctx, frame, name, box = onboardingBox(frame, name)) {
-  const image = art.get(name)
-  if (image?.naturalWidth) ctx.drawImage(image, box.x, box.y, box.w, box.h)
+  const image = onboardingImage(name)
+  if (!image) return
+  if (earlierMaiYanPortraits.has(name)) {
+    const scale = Math.min(box.w / image.naturalWidth, box.h / image.naturalHeight)
+    const w = image.naturalWidth * scale
+    const h = image.naturalHeight * scale
+    ctx.drawImage(image, box.x + (box.w - w) / 2, box.y + box.h - h, w, h)
+  } else ctx.drawImage(image, box.x, box.y, box.w, box.h)
 }
 
 export function shadeOnboarding(ctx, frame, opacity = .6) {
@@ -304,11 +718,11 @@ export function drawOnboardingDialogue(ctx, frame, name, elapsed, shiftedY) {
     () => paintOnboarding(ctx, frame, bubble, panel))
 }
 
-export function drawHainanTask(ctx, frame, title, fee, money, elapsed) {
+export function drawHainanTask(ctx, frame, title, fee, money, elapsed, taskId) {
   shadeOnboarding(ctx, frame, easeBetween(0, .6, elapsed / 230))
   const center = designBox(frame, 540, 1225, 0, 0)
   around(ctx, center.x, center.y, popScale(elapsed, taskKeys), () => {
-    paintOnboarding(ctx, frame, 'task')
+    paintOnboarding(ctx, frame, taskId === 's4' ? 'task-04' : taskId === 's3' ? 'task-03' : taskId === 's2' ? 'task-02' : 'task')
     paintOnboarding(ctx, frame, 'close')
     label(ctx, frame, '任务', 540, 640, 64, '#fff', '#377ab0')
     label(ctx, frame, title, 670, 914, 60, '#515473', null, 435)
@@ -325,24 +739,46 @@ export function drawHainanTask(ctx, frame, title, fee, money, elapsed) {
   })
 }
 
-function scrollFor(count) {
-  return Math.max(0, storyPitch[count - 1] + 370 + 328 - 1991)
+const storyRowGap = 60
+
+function storyRows(prefix, count, startY, illustrationScale = 1) {
+  let y = startY
+  return Array.from({ length: count }, (_, index) => {
+    const key = `${prefix}-${index}`
+    const illustration = layout[key]
+    let height = illustration ? illustration[3] * illustrationScale : 0
+    if (!illustration) {
+      const [, portraitY, , portraitHeight] = layout[key + '-portrait']
+      const [, bubbleY, , bubbleHeight] = layout[key + '-bubble']
+      height = Math.max(portraitY + portraitHeight, bubbleY + bubbleHeight) - Math.min(portraitY, bubbleY)
+    }
+    const row = { key, y, height, illustration }
+    y += height + storyRowGap
+    return row
+  })
 }
+
+function storyScroll(rows, count, bottom) {
+  const row = rows[count - 1]
+  return row ? Math.max(0, row.y + row.height - bottom) : 0
+}
+
+const openingStoryRows = storyRows('line', storyLineCount, 328)
 
 export function drawHainanStory(ctx, frame, count, elapsed) {
   shadeOnboarding(ctx, frame)
   const visible = Math.min(count, storyLineCount)
   const progress = 1 - (1 - Math.max(0, Math.min(1, elapsed / 300))) ** 3
-  const previous = scrollFor(Math.max(1, visible - 1))
-  const offset = previous + (scrollFor(visible) - previous) * progress
+  const previous = storyScroll(openingStoryRows, visible - 1, 1991)
+  const offset = previous + (storyScroll(openingStoryRows, visible, 1991) - previous) * progress
   ctx.save()
   ctx.beginPath()
   ctx.rect(0, 0, frame.w, frame.h * 2010 / 2340)
   ctx.clip()
   for (let index = 0; index < visible; index++) {
-    const name = `line-${index}`
+    const { key, y } = openingStoryRows[index]
     const newest = index === visible - 1 && count <= storyLineCount
-    drawOnboardingDialogue(ctx, frame, name, newest ? elapsed : Infinity, 328 + storyPitch[index] - offset)
+    drawOnboardingDialogue(ctx, frame, key, newest ? elapsed : Infinity, y - offset)
   }
   ctx.restore()
   paintOnboarding(ctx, frame, 'skip')
@@ -401,4 +837,77 @@ export function drawCleaning(ctx, frame, elapsed) {
   label(ctx, frame, '✦', 518, 1210, 49, '#fffef0', '#e3c890')
   label(ctx, frame, '✦', 642, 1260, 35, '#fffef0', '#e3c890')
   ctx.restore()
+}
+
+export const chapterTwoSteps = 8
+
+export const chapterThreeSteps = 5
+const chapterTwoRows = storyRows('chapter2', chapterTwoSteps, 310)
+const chapterThreeRows = storyRows('chapter3', chapterThreeSteps, 310)
+
+export const chapterFourSteps = 12
+const chapterFourRows = storyRows('chapter4', chapterFourSteps, 310)
+
+export function drawChapterStory(ctx, frame, count, elapsed, taskId) {
+  const designWidth = designBox(frame, 0, 0, 1080, 0).w
+  const illustrationScale = frame.w / designWidth
+  const rows = illustrationScale > 1.001
+    ? storyRows(`chapter${taskId.slice(1)}`, taskId === 's4' ? chapterFourSteps : taskId === 's3' ? chapterThreeSteps : chapterTwoSteps, 310, illustrationScale)
+    : taskId === 's4' ? chapterFourRows : taskId === 's3' ? chapterThreeRows : chapterTwoRows
+  const steps = rows.length
+  const useNewButtons = taskId !== 's2'
+  shadeOnboarding(ctx, frame)
+  const shown = Math.min(count, steps)
+  const progress = easeBetween(0, 1, elapsed / 380)
+  const previous = storyScroll(rows, shown - 1, 2100)
+  const current = storyScroll(rows, shown, 2100)
+  const offset = count > steps ? current : previous + (current - previous) * progress
+  ctx.save()
+  const clip = designBox(frame, 0, 0, 1080, 2120)
+  ctx.beginPath()
+  ctx.rect(0, 0, frame.w, clip.y + clip.h)
+  ctx.clip()
+  for (let index = 0; index < shown; index++) {
+    const row = rows[index]
+    const { key, height, illustration } = row
+    const newest = index === shown - 1 && count <= steps
+    const y = row.y - offset
+    if (illustration) {
+      ctx.save()
+      ctx.globalAlpha = newest ? progress : 1
+      const box = designBox(frame, 0, y + (newest ? 380 * (1 - progress) : 0), 1080, height)
+      paintOnboarding(ctx, frame, key, { ...box, x: 0, w: frame.w })
+      ctx.restore()
+    } else drawOnboardingDialogue(ctx, frame, key, newest ? elapsed : Infinity, y)
+  }
+  ctx.restore()
+  paintOnboarding(ctx, frame, useNewButtons ? 'chapter3-skip' : 'skip')
+  if (count > steps) paintOnboarding(ctx, frame, useNewButtons ? 'chapter3-continue' : 'continue')
+  else label(ctx, frame, '点击任意位置继续', 540, 2190, 41, '#fff')
+}
+
+export function drawRewardDialogue(ctx, frame, stage, targetCell) {
+  const shift = targetCell ? (targetCell.y > frame.h * .54 ? 640 : 1590) : 740
+  const face = onboardingBox(frame, 'guide-05-portrait')
+  const target = designBox(frame, 32, shift, 1013, 390)
+  paintOnboarding(ctx, frame, 'guide-05-portrait', {...face, y:target.y})
+  paintOnboarding(ctx, frame, 'reward-guide-bubble', designBox(frame,357,shift+21,688,332))
+  const lines = {
+    welcome: ['让我们看看里面有什么！'],
+    claim: ['耶！我们得到了新的','母棋！放到棋盘中吧！'],
+    merge: ['我们合成看看有什么变','化！'],
+    produce: ['母棋升级啦！让我们看看','有什么变化！'],
+  }[stage]
+  lines.forEach((line,index)=>label(ctx,frame,line,716,shift+172+63*index,53,'#3768a4',null,610))
+}
+
+
+export function drawWelcomeDock(ctx, frame, stage, timeLeft) {
+  paintOnboarding(ctx, frame, 'welcome-dock')
+  paintOnboarding(ctx, frame, 'welcome-alert')
+  paintOnboarding(ctx, frame, 'welcome-hourglass')
+  label(ctx, frame, '新人礼包', 355, 2135, 48, '#15294e')
+  label(ctx, frame, '双击打开宝箱，', 358, 2194, 37, '#15294e')
+  label(ctx, frame, '这个棋子已达到最高等级！', 430, 2233, 35, '#15294e')
+  label(ctx, frame, stage === 'free' ? '免费' : timeLeft, 790, 2230, 44, '#15294e', '#fff')
 }

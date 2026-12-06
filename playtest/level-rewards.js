@@ -1,3 +1,4 @@
+import { designBox, paintOnboarding } from './hainan-onboarding.js'
 const art = new Map()
 export function loadLevelArt() {
   return ['badge', 'energy-chest', 'welcome', 'tray', 'count', 'arrow'].map(name => {
@@ -83,30 +84,19 @@ function rays(ctx, box, time) {
   ctx.restore()
 }
 
-export function drawLevelUp(ctx, frame, modal, age, drawReward) {
+export function drawLevelUp(ctx, frame, modal, age, drawReward, clip) {
   ctx.fillStyle = 'rgba(12,10,8,.64)'
   ctx.fillRect(0, 0, frame.w, frame.h)
-  const width = Math.min(220, frame.w * .41)
-  const badge = { x: (frame.w - width) / 2, y: frame.h * .20, w: width, h: width * .81 }
-  const t = clamp(age / 390)
-  const burst = (age - 105) / 510
-  if (burst >= 0 && burst < 1) {
-    ctx.save()
-    ctx.globalAlpha = (1 - burst) ** 1.4
-    for (let i = 0; i < 24; i++) {
-      const angle = i * 2.39996
-      const r = width * (.17 + burst * (.41 + i % 5 * .055))
-      ctx.fillStyle = ['#fff1a4', '#ffb85f', '#ff9fb0', '#92e5ff'][i % 4]
-      ctx.beginPath()
-      ctx.arc(frame.w / 2 + Math.cos(angle) * r, badge.y + width * .34 + Math.sin(angle) * r + 22 * burst ** 2, 1.5 + (i % 3) * .65, 0, Math.PI * 2)
-      ctx.fill()
-    }
-    ctx.restore()
+  const width = Math.min(frame.w, frame.h * 1080 / 2340)
+  const badge = designBox(frame, 39, 384, 1024, 453)
+  if (clip?.playing) {
+    const videoBox = designBox(frame, -67, -516, 1229, 2185)
+    ctx.drawImage(clip.video, videoBox.x, videoBox.y, videoBox.w, videoBox.h)
+    return
   }
-  centered(ctx, badge, Math.max(.04, pop(t)), -.62 * (1 - t) ** 2, () => {
-    drawLevelArt(ctx, 'badge', badge)
-    text(ctx, String(modal.level), frame.w / 2, badge.y + badge.h * .405, width * .29)
-  })
+  paintOnboarding(ctx, frame, 'coconut-badge', badge)
+  const numeral = designBox(frame, 540, 577, 0, 0)
+  text(ctx, String(modal.level), numeral.x, numeral.y, width * .114, '#805329')
   const rewards = modal.rewards.filter(reward => reward.id !== 'gift')
   rewards.forEach((reward, index) => {
     const elapsed = age - rewardDelay - index * rewardSpacing
@@ -121,7 +111,7 @@ export function drawLevelUp(ctx, frame, modal, age, drawReward) {
   if (age >= levelReadyMs(rewards.length)) text(ctx, '点击任意处继续', frame.w / 2, frame.h * .73, 17, '#292031')
 }
 
-export function drawRewardEntry(ctx, box, count, now, drawItem) {
+export function drawRewardEntry(ctx, box, count, now, drawItem, showArrow = true) {
   drawLevelArt(ctx, 'tray', box)
   const content = { x: box.x + box.w * .16, y: box.y + box.h * .15, w: box.w * .68, h: box.h * .69 }
   const breath = 1 + .055 * Math.sin(now / 260)
@@ -129,6 +119,7 @@ export function drawRewardEntry(ctx, box, count, now, drawItem) {
   const badge = { x: box.x + box.w * .70, y: box.y - box.h * .07, w: box.w * .36, h: box.h * .32 }
   drawLevelArt(ctx, 'count', badge)
   text(ctx, String(count), badge.x + badge.w / 2, badge.y + badge.h / 2, badge.h * .64, '#a32628')
+  if (!showArrow) return
   const t = (now % 1120) / 1120
   const down = t < .37 ? Math.sin(t / .37 * Math.PI / 2) : t < .68 ? Math.cos((t - .37) / .31 * Math.PI / 2) : 0
   const squash = Math.max(0, 1 - Math.abs(t - .37) / .115)
@@ -140,7 +131,7 @@ export function drawRewardEntry(ctx, box, count, now, drawItem) {
 
 export const diamondClaimMs = 540
 export function diamondClaimButton(frame) {
-  return { x: frame.w / 2 - 70, y: frame.h * .64, w: 140, h: 45 }
+  return { x: frame.w / 2 - 70, y: frame.h * .34 + Math.min(200, frame.w * .49) * .91 + 43, w: 140, h: 45 }
 }
 
 export function drawDiamondGift(ctx, frame, amount, age, image) {
@@ -192,4 +183,55 @@ export function drawDiamondFlight(ctx, frame, age, image) {
     const h = w * image.naturalHeight / image.naturalWidth
     ctx.drawImage(image, x - w / 2, y - h / 2, w, h)
   }
+}
+
+
+export function startLevelClip() {
+  const video = document.createElement('video')
+  video.muted = true
+  video.playsInline = true
+  video.src = new URL('./onboarding-art/coconut-levelup-ui.webm', import.meta.url).href
+  const clip = { video, readyAt: null, failed: false }
+  video.addEventListener('loadeddata', () => {
+    const probe = document.createElement('canvas')
+    probe.width = probe.height = 1
+    const ctx = probe.getContext('2d')
+    ctx.drawImage(video, 0, video.videoHeight - 1, 1, 1, 0, 0, 1, 1)
+    if (ctx.getImageData(0, 0, 1, 1).data[3] > 240) {
+      clip.failed = true
+      video.pause()
+    }
+  }, {once:true})
+  video.play().catch(() => { clip.failed = true })
+  return clip
+}
+
+export function levelClipTiming(clip, age) {
+  if (!clip || clip.failed) return { age, playing:false }
+  if (clip.video.ended) {
+    clip.readyAt ??= age
+    return {age:age-clip.readyAt,playing:false}
+  }
+  if (age > 8500) {
+    clip.video.pause()
+    clip.readyAt ??= 8500
+    return {age:age-clip.readyAt,playing:false}
+  }
+  if (clip.video.readyState < 2) return {age:0,playing:false}
+  return {age:0,playing:true,video:clip.video}
+}
+
+export function starterChestBox(frame) {
+  return designBox(frame,147,628,779,761)
+}
+
+export function drawStarterChest(ctx, frame, elapsed) {
+  ctx.fillStyle = 'rgba(12,10,8,.68)'
+  ctx.fillRect(0,0,frame.w,frame.h)
+  const box = starterChestBox(frame)
+  const t = clamp(elapsed/310)
+  centered(ctx,box,1+.13*Math.sin(t*3*Math.PI)*(1-t),.045*Math.sin(t*3*Math.PI)*(1-t),()=>{
+    paintOnboarding(ctx,frame,'starter-chest',box)
+  })
+  text(ctx,'连续点击宝箱领取奖励',frame.w/2,frame.h*.73,Math.min(24,frame.w*.053),'#292031')
 }
