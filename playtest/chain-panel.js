@@ -127,10 +127,11 @@ export function drawChainPanel(ctx, frame, layout, view, drawPiece) {
     const drawOutputs = (items, y, extra) => {
       const gap = Math.min(size + 21, 730 / items.length)
       const width = Math.min(size, gap - 7)
-      items.forEach(({piece,count}, i) => {
+      items.forEach(({piece,count,hidden}, i) => {
         const x = 540 + (i - (items.length - 1) / 2) * gap - width / 2
         const rect = box(x, y, width, width * .94)
-        paint(ctx, 'output', rect)
+        paint(ctx, hidden ? 'unknown' : 'output', rect)
+        if (hidden) return
         drawPiece(piece, inset(rect, .13))
         countBadge(ctx, box(x + width * .72, y - 14, 47, 50), count)
         if (extra) paint(ctx, 'new', box(x + width * .72, y - 20, 54, 45))

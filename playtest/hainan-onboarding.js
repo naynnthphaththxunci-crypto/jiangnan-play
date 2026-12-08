@@ -598,6 +598,222 @@ const layout = {
     1045,
     264,
     382
+  ],
+  "task-05": [
+    73,
+    560,
+    887,
+    1330
+  ],
+  "chapter5-0-bubble": [
+    337,
+    266,
+    649,
+    314
+  ],
+  "chapter5-0-portrait": [
+    47,
+    232,
+    264,
+    382
+  ],
+  "chapter5-1-bubble": [
+    95,
+    688,
+    649,
+    314
+  ],
+  "chapter5-1-portrait": [
+    760,
+    712,
+    320,
+    321
+  ],
+  "chapter5-2-bubble": [
+    337,
+    1106,
+    649,
+    314
+  ],
+  "chapter5-2-portrait": [
+    47,
+    1072,
+    264,
+    382
+  ],
+  "chapter5-3-bubble": [
+    95,
+    1532,
+    649,
+    314
+  ],
+  "chapter5-3-portrait": [
+    760,
+    1556,
+    320,
+    321
+  ],
+  "shop-panel": [
+    34,
+    593,
+    1046,
+    1097
+  ],
+  "shop-refresh": [
+    113,
+    1162,
+    872,
+    80
+  ],
+  "shop-cash": [
+    84,
+    857,
+    286,
+    269
+  ],
+  "shop-energy": [
+    399,
+    857,
+    287,
+    269
+  ],
+  "shop-free": [
+    709,
+    857,
+    286,
+    269
+  ],
+  "shop-intro-bubble": [
+    337,
+    542,
+    649,
+    314
+  ],
+  "shop-intro-portrait": [
+    47,
+    508,
+    264,
+    382
+  ],
+  "shop-tutorial-bubble": [
+    337,
+    1386,
+    649,
+    314
+  ],
+  "shop-tutorial-portrait": [
+    47,
+    1352,
+    264,
+    382
+  ],
+  "shop-success": [
+    137,
+    595,
+    798,
+    208
+  ],
+  "shop-success-item": [
+    393,
+    1027,
+    286,
+    269
+  ],
+  "shop-trigger": [
+    931,
+    163,
+    134,
+    124
+  ],
+  "task-06": [
+    120,
+    560,
+    840,
+    1330
+  ],
+  "chapter6-0-bubble": [
+    95,
+    -2201,
+    649,
+    314
+  ],
+  "chapter6-0-portrait": [
+    755,
+    -2194,
+    325,
+    339
+  ],
+  "chapter6-1-bubble": [
+    337,
+    -1778,
+    649,
+    314
+  ],
+  "chapter6-1-portrait": [
+    47,
+    -1812,
+    264,
+    382
+  ],
+  "chapter6-2-bubble": [
+    95,
+    -1334,
+    649,
+    314
+  ],
+  "chapter6-2-portrait": [
+    755,
+    -1327,
+    325,
+    339
+  ],
+  "chapter6-3": [
+    0,
+    -987,
+    1080,
+    750
+  ],
+  "chapter6-4-bubble": [
+    337,
+    -144,
+    649,
+    314
+  ],
+  "chapter6-4-portrait": [
+    47,
+    -178,
+    264,
+    382
+  ],
+  "chapter6-5-bubble": [
+    337,
+    357,
+    649,
+    314
+  ],
+  "chapter6-5-portrait": [
+    47,
+    323,
+    264,
+    382
+  ],
+  "chapter6-6": [
+    0,
+    708,
+    1080,
+    750
+  ],
+  "chapter6-7-bubble": [
+    95,
+    1497,
+    649,
+    314
+  ],
+  "chapter6-7-portrait": [
+    755,
+    1504,
+    325,
+    339
   ]
 }
 
@@ -722,7 +938,7 @@ export function drawHainanTask(ctx, frame, title, fee, money, elapsed, taskId) {
   shadeOnboarding(ctx, frame, easeBetween(0, .6, elapsed / 230))
   const center = designBox(frame, 540, 1225, 0, 0)
   around(ctx, center.x, center.y, popScale(elapsed, taskKeys), () => {
-    paintOnboarding(ctx, frame, taskId === 's4' ? 'task-04' : taskId === 's3' ? 'task-03' : taskId === 's2' ? 'task-02' : 'task')
+    paintOnboarding(ctx, frame, taskId === 's6' ? 'task-06' : taskId === 's5' ? 'task-05' : taskId === 's4' ? 'task-04' : taskId === 's3' ? 'task-03' : taskId === 's2' ? 'task-02' : 'task')
     paintOnboarding(ctx, frame, 'close')
     label(ctx, frame, '任务', 540, 640, 64, '#fff', '#377ab0')
     label(ctx, frame, title, 670, 914, 60, '#515473', null, 435)
@@ -848,12 +1064,19 @@ const chapterThreeRows = storyRows('chapter3', chapterThreeSteps, 310)
 export const chapterFourSteps = 12
 const chapterFourRows = storyRows('chapter4', chapterFourSteps, 310)
 
+export const chapterFiveSteps = 4
+const chapterFiveRows = storyRows('chapter5', chapterFiveSteps, 310)
+
+export const chapterSixSteps = 8
+const chapterSixRows = storyRows('chapter6', chapterSixSteps, 310)
+
 export function drawChapterStory(ctx, frame, count, elapsed, taskId) {
   const designWidth = designBox(frame, 0, 0, 1080, 0).w
   const illustrationScale = frame.w / designWidth
-  const rows = illustrationScale > 1.001
-    ? storyRows(`chapter${taskId.slice(1)}`, taskId === 's4' ? chapterFourSteps : taskId === 's3' ? chapterThreeSteps : chapterTwoSteps, 310, illustrationScale)
-    : taskId === 's4' ? chapterFourRows : taskId === 's3' ? chapterThreeRows : chapterTwoRows
+  const baseRows = {s2:chapterTwoRows,s3:chapterThreeRows,s4:chapterFourRows,s5:chapterFiveRows,s6:chapterSixRows}[taskId]
+  const rows = illustrationScale > 1.001 && baseRows.some(row => row.illustration)
+    ? storyRows(`chapter${taskId.slice(1)}`, baseRows.length, 310, illustrationScale)
+    : baseRows
   const steps = rows.length
   const useNewButtons = taskId !== 's2'
   shadeOnboarding(ctx, frame)
@@ -894,6 +1117,8 @@ export function drawRewardDialogue(ctx, frame, stage, targetCell) {
   paintOnboarding(ctx, frame, 'reward-guide-bubble', designBox(frame,357,shift+21,688,332))
   const lines = {
     welcome: ['让我们看看里面有什么！'],
+    teaProduce: ['有了新的母棋！点击看看','它能产出什么！'],
+    teaDetails: ['点击详情，了解下！'],
     claim: ['耶！我们得到了新的','母棋！放到棋盘中吧！'],
     merge: ['我们合成看看有什么变','化！'],
     produce: ['母棋升级啦！让我们看看','有什么变化！'],

@@ -7,9 +7,7 @@ export function revealTeapotLocks(state) {
   for (const lock of state.locks) {
     if (lock.buried.kind === 'producer' && lock.buried.id === 'bev') lock.veil = 'half'
   }
-  state.notice = {
-    text: '领取奖励栏的 1 级冷饮机，再与棋盘上的冷饮机合成。4 级可以出冷饮冰沙，5 级可以出清补凉。',
-  }
+
 }
 
 export function restoreEarlyTeapotLocks(state, openingBoard, producerLevelOwned) {
