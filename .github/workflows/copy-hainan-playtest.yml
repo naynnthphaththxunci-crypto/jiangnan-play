@@ -1,4 +1,4 @@
-name: Fit Hainan playtest to the visible viewport
+name: Restore Hainan dialogue and chapter two guide
 on:
   push:
     branches: [deploy-hainan-playtest]
@@ -11,53 +11,95 @@ jobs:
       - uses: actions/checkout@v4
         with:
           ref: main
-      - name: Build viewport fix
+      - name: Build dialogue update
         run: |
           cd playtest/hainan
           python3 - <<'PY'
           from pathlib import Path
           
-          path = Path('playtest.js')
+          path = Path('hainan-onboarding.js')
           source = path.read_text()
-          start = source.index('function Jb(')
-          end = source.index('function Xb(',start)
-          source = source[:start] + source[end:]
-          start = source.index('d=()=>{let i=window.visualViewport',source.index('function Xb('))
-          end = source.index(';d();let f=',start)
-          source = source[:start] + '''d=()=>{
-            const viewport = window.visualViewport;
-            const safe = u();
-            const left = Math.max(0, viewport?.offsetLeft ?? 0);
-            const top = Math.max(0, viewport?.offsetTop ?? 0);
-            const viewportWidth = viewport?.width ?? window.innerWidth;
-            const probeHeight = document.getElementById('viewport-height-probe')?.getBoundingClientRect().height;
-            const visibleHeight = Math.min(window.innerHeight, viewport?.height ?? Infinity, probeHeight || Infinity);
-            const coarse = window.matchMedia('(pointer: coarse)').matches;
-            const bottomReserve = Math.max(0, safe.bottom - Math.max(0, window.innerHeight - top - visibleHeight), coarse ? 16 : 0);
-            const width = Math.max(1, Math.floor(viewportWidth));
-            const height = Math.max(1, Math.floor(visibleHeight - bottomReserve));
+          start = source.index('export function paintOnboarding(')
+          source = source[:start] + '''let warmDadBubble
           
-            t = pixelRatio();
-            n = {w:width,h:height};
-            Object.assign(e.style,{left:left+'px',top:top+'px',width:width+'px',height:height+'px'});
-            const bufferWidth = Math.max(1,Math.round(width*t));
-            const bufferHeight = Math.max(1,Math.round(height*t));
-            if (e.width !== bufferWidth) e.width = bufferWidth;
-            if (e.height !== bufferHeight) e.height = bufferHeight;
-            r.top = Math.max(0,safe.top-top);
-            r.bottom = 0;
-          }''' + source[end:]
-          source = source.replace('window.addEventListener(`orientationchange`,f),document.addEventListener',
-                                  'window.addEventListener(`orientationchange`,f),window.addEventListener(`resize`,f),document.addEventListener',1)
+          function dadBubbleWithCreamBackground(image) {
+            if (warmDadBubble) return warmDadBubble;
+            const canvas = document.createElement('canvas');
+            canvas.width = image.naturalWidth;
+            canvas.height = image.naturalHeight;
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(image, 0, 0);
+            const pixels = ctx.getImageData(0, 0, canvas.width, canvas.height);
+            const data = pixels.data;
+            for (let i = 0; i < data.length; i += 4) {
+              const [red, green, blue] = [data[i], data[i + 1], data[i + 2]];
+              if (red < 225 || blue <= green || red + 3 < blue || !data[i + 3]) continue;
+              // Match the cream fill of the other Dad dialogue artwork, preserving the edge highlights.
+              const weight = Math.min(1, (blue - green) / 10, (red - 225) / 20);
+              data[i + 1] += 10 * weight;
+              data[i + 2] -= 13 * weight;
+            }
+            ctx.putImageData(pixels, 0, 0);
+            warmDadBubble = canvas;
+            return canvas;
+          }
+          
+          ''' + source[start:]
+          source = source.replace("} else ctx.drawImage(image, box.x, box.y, box.w, box.h)", "} else {\n    const art = name === 'line-5-bubble' ? dadBubbleWithCreamBackground(image) : image;\n    ctx.drawImage(art, box.x, box.y, box.w, box.h);\n  }", 1)
           path.write_text(source)
           
-          path = Path('index.html')
-          html = path.read_text()
-          html = html.replace('min-height:100lvh;','').replace('min-height:100dvh;','')
-          html = html.replace('#lvh-probe{visibility:hidden;pointer-events:none;width:0;height:100lvh;', '#viewport-height-probe{visibility:hidden;pointer-events:none;width:0;height:100vh;height:100dvh;')
-          html = html.replace('id="lvh-probe"', 'id="viewport-height-probe"')
-          html = html.replace('full-download-6','visible-viewport-7')
-          path.write_text(html)
+          path = Path('playtest.js')
+          source = path.read_text()
+          marker = 'function drawPlayerPanels(env) {'
+          start = source.index(marker)
+          source = source[:start] + '''function chapterTwoInvite(state, cfg) {
+            return state.chapterTwoPending && !state.chapterTwoInviteAcknowledged
+              && Wm(state, cfg)?.id === 's2' && storyAvailable(state, cfg);
+          }
+          ''' + source[start:]
+          marker = '  const {ctx,frame,state,cfg,fx,realNow} = env;\n  if(frame.mode===\'board\'&&frame.firstHammer'
+          assert marker in source
+          source = source.replace(marker, '''  const {ctx,frame,state,cfg,fx,realNow} = env;
+            if(frame.mode==='board' && chapterTwoInvite(state,cfg) && frame.hammer.w && !Ff(state)
+               && !env.curtain && !env.chain && !env.warehouse && !frame.showTuner){
+              const invite = onboardingBox(frame,'chapter2-invite');
+              const designHammer = onboardingBox(frame,'chapter2-hammer');
+              const normalScale = frame.hammer.h / designHammer.h;
+              const x = frame.hammer.x + (invite.x - designHammer.x) * normalScale;
+              const scale = Math.min(normalScale, (frame.w - x - 8) / invite.w);
+              if (scale > 0) paintOnboarding(ctx,frame,'chapter2-invite', {
+                x, y:frame.counter.y - invite.h * scale, w:invite.w * scale, h:invite.h * scale,
+              });
+            }
+            if(frame.mode==='board'&&frame.firstHammer''',1)
+          marker = "  n.hammerGuideSeen=true;\n  n.storyForce=Wm"
+          assert marker in source
+          source = source.replace(marker, "  n.hammerGuideSeen=true;\n  if(n.storyCard?.no===2) n.chapterTwoInviteAcknowledged=true;\n  n.storyForce=Wm",1)
+          marker = "&&Wm(n,t)?.id==='s2'&&storyAvailable(n,t)&&n.coins-a.incoming>=Gm(Wm(n,t),t)){\n  openStoryFromOrder();\n}\n"
+          assert marker in source
+          source = source.replace("if(c==='board'&&n.lesson==='free'&&!d&&!f&&!profileDraft&&!warehouse&&!E&&!p&&!Ff(n)\n   "+marker,'',1)
+          marker = "O.hammer.w && firstStoryGuide(n,t) && !p"
+          assert marker in source
+          source = source.replace(marker,"O.hammer.w && (firstStoryGuide(n,t) || chapterTwoInvite(n,t)) && !p",1)
+          marker = '  for (const order of state.orders) {\n    const recorded = ze(order.earlyNo);'
+          assert marker in source
+          source = source.replace(marker, '''  if(chapterTwoInvite(state,cfg) && state.storyCard?.no===2 && !state.buildStory){
+              state.storyCard=null;
+              state.storyForce=false;
+              state.storyFromHammer=false;
+            }
+          
+          '''+marker,1)
+          if 'async function qb(canvas)' in source:
+              source = source.replace("'guide-01-bubble','guide-02-bubble'].map(onboardingAsset)",
+                                      "'guide-01-bubble','guide-02-bubble','chapter2-invite'].map(onboardingAsset)")
+          path.write_text(source)
+          
+          for name in ('index.html', 'fast.html'):
+              path = Path(name)
+              if path.exists():
+                  source = path.read_text().replace('visible-viewport-7','dialogue-8').replace('ready-order-first-1','dialogue-8')
+                  path.write_text(source)
           PY
           cat > /tmp/build-playtest.cjs <<'JS'
           const fs = require('node:fs');
@@ -115,6 +157,6 @@ jobs:
           node --check playtest-local.js
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add -- index.html playtest.js playtest-local.js
-          git commit -m 'Keep playtest controls inside the visible mobile viewport'
+          git add -- index.html hainan-onboarding.js playtest.js playtest-local.js
+          git commit -m 'Restore Little Watermelon guide and cream dialogue fill'
           git push origin HEAD:main
