@@ -11,7 +11,7 @@
     <title>重生之我在老爸茶店当头家</title>
     <link rel="icon" href="data:," />
     <link rel="preload" as="image" href="./loading-cover-mobile.webp" fetchpriority="high" />
-    <style>html{--lightningcss-light: ;--lightningcss-dark:initial;color-scheme:dark;background:#000}html,body{width:100%;height:100%;height:100dvh;min-height:100dvh;touch-action:none;overscroll-behavior:none;-webkit-text-size-adjust:100%;background:#000;min-height:100lvh;margin:0;font-family:WenQuanYi Micro Hei,Noto Sans CJK SC,PingFang SC,Microsoft YaHei,sans-serif;position:fixed;top:0;bottom:0;left:0;right:0;overflow:hidden}#app{box-sizing:border-box;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);touch-action:none;background:#000;justify-content:center;align-items:center;display:flex;position:absolute;top:0;bottom:0;left:0;right:0}canvas{touch-action:none;-webkit-user-select:none;user-select:none;background:#000;max-width:none;max-height:none;display:block;position:fixed;top:0;left:0}#safe-probe{width:0;height:0;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);visibility:hidden;pointer-events:none;position:fixed;top:0;left:0}#lvh-probe{visibility:hidden;pointer-events:none;width:0;height:100lvh;position:fixed;top:0;left:0}canvas.is-booting{visibility:hidden}#boot{z-index:5;background-color:#140c10;background-position:50%;background-repeat:no-repeat;background-size:cover;transition:opacity .28s;position:fixed;top:0;bottom:0;left:0;right:0;overflow:hidden}#boot.is-done{opacity:0;pointer-events:none}#boot{display:grid;place-items:center;background:#3a2920}
+    <style>html{--lightningcss-light: ;--lightningcss-dark:initial;color-scheme:dark;background:#000}html,body{width:100%;height:100%;height:100dvh;touch-action:none;overscroll-behavior:none;-webkit-text-size-adjust:100%;background:#000;margin:0;font-family:WenQuanYi Micro Hei,Noto Sans CJK SC,PingFang SC,Microsoft YaHei,sans-serif;position:fixed;top:0;bottom:0;left:0;right:0;overflow:hidden}#app{box-sizing:border-box;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);touch-action:none;background:#000;justify-content:center;align-items:center;display:flex;position:absolute;top:0;bottom:0;left:0;right:0}canvas{touch-action:none;-webkit-user-select:none;user-select:none;background:#000;max-width:none;max-height:none;display:block;position:fixed;top:0;left:0}#safe-probe{width:0;height:0;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);visibility:hidden;pointer-events:none;position:fixed;top:0;left:0}#viewport-height-probe{visibility:hidden;pointer-events:none;width:0;height:100vh;height:100dvh;position:fixed;top:0;left:0}canvas.is-booting{visibility:hidden}#boot{z-index:5;background-color:#140c10;background-position:50%;background-repeat:no-repeat;background-size:cover;transition:opacity .28s;position:fixed;top:0;bottom:0;left:0;right:0;overflow:hidden}#boot.is-done{opacity:0;pointer-events:none}#boot{display:grid;place-items:center;background:#3a2920}
 .boot-scene{position:relative;width:min(100vw,46.153846vh);width:min(100vw,46.153846dvh);aspect-ratio:1080/2340}
 .boot-cover{display:block;position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:49% 72%}
 @media (min-aspect-ratio: 3/4){.boot-cover{object-position:49% 62%}}
@@ -43,11 +43,11 @@
     document.querySelector('.boot-retry').hidden = false;
   };
 </script>
-<script defer src="./playtest-local.js?v=full-download-6" onerror="showPlaytestBootError()"></script>
+<script defer src="./playtest-local.js?v=visible-viewport-7" onerror="showPlaytestBootError()"></script>
   </head>
   <body>
     <div id="safe-probe"></div>
-    <div id="lvh-probe"></div>
+    <div id="viewport-height-probe"></div>
     <div id="app">
       <canvas id="game" class="is-booting"></canvas>
       <div id="boot">
