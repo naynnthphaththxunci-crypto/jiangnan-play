@@ -10,7 +10,7 @@
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
     <title>重生之我在老爸茶店当头家</title>
     <link rel="icon" href="data:," />
-    <link rel="preload" as="image" href="./loading-cover.webp" fetchpriority="high" />
+    <link rel="preload" as="image" href="./loading-cover-mobile.webp" fetchpriority="high" />
     <style>html{--lightningcss-light: ;--lightningcss-dark:initial;color-scheme:dark;background:#000}html,body{width:100%;height:100%;height:100dvh;min-height:100dvh;touch-action:none;overscroll-behavior:none;-webkit-text-size-adjust:100%;background:#000;min-height:100lvh;margin:0;font-family:WenQuanYi Micro Hei,Noto Sans CJK SC,PingFang SC,Microsoft YaHei,sans-serif;position:fixed;top:0;bottom:0;left:0;right:0;overflow:hidden}#app{box-sizing:border-box;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);touch-action:none;background:#000;justify-content:center;align-items:center;display:flex;position:absolute;top:0;bottom:0;left:0;right:0}canvas{touch-action:none;-webkit-user-select:none;user-select:none;background:#000;max-width:none;max-height:none;display:block;position:fixed;top:0;left:0}#safe-probe{width:0;height:0;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);visibility:hidden;pointer-events:none;position:fixed;top:0;left:0}#lvh-probe{visibility:hidden;pointer-events:none;width:0;height:100lvh;position:fixed;top:0;left:0}canvas.is-booting{visibility:hidden}#boot{z-index:5;background-color:#140c10;background-position:50%;background-repeat:no-repeat;background-size:cover;transition:opacity .28s;position:fixed;top:0;bottom:0;left:0;right:0;overflow:hidden}#boot.is-done{opacity:0;pointer-events:none}#boot{display:grid;place-items:center;background:#3a2920}
 .boot-scene{position:relative;width:min(100vw,46.153846vh);width:min(100vw,46.153846dvh);aspect-ratio:1080/2340}
 .boot-cover{display:block;position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:49% 72%}
@@ -25,19 +25,25 @@
 .boot-track{background:#301c10b8;border:2px solid #f0d7a2;border-radius:999px;width:100%;height:16px;position:relative;overflow:hidden}.boot-fill{border-radius:inherit;background:linear-gradient(#ffe7b0 0%,#f0a24a 46%,#d36a2c 100%);width:0%;height:100%}.boot-track[hidden],.boot-retry[hidden]{display:none}.boot-retry{margin:auto;padding:.65em 1em;border:1px solid #f0d7a2;border-radius:999px;background:#301c10;color:#fff8ec;font:inherit}.boot-pct{color:#fff8ec;letter-spacing:.04em;text-shadow:0 1px 1px #281208d9;justify-content:center;align-items:center;font-size:11px;font-weight:700;display:flex;position:absolute;top:0;bottom:0;left:0;right:0}</style>
     
 <script>
-  const bootWatchdog = setTimeout(() => window.showPlaytestBootError(), 20000);
+  const slowBoot = setTimeout(() => {
+    const status = document.querySelector('.boot-pct');
+    if (status && status.textContent === '0%') status.textContent = '正在下载游戏…';
+  }, 12000);
+  const bootWatchdog = setTimeout(() => window.showPlaytestBootError(), 120000);
   window.playtestBootStarted = () => {
     clearTimeout(bootWatchdog);
+    clearTimeout(slowBoot);
     document.querySelector('.boot-track').hidden = false;
     document.querySelector('.boot-retry').hidden = true;
   };
   window.showPlaytestBootError = () => {
     clearTimeout(bootWatchdog);
+    clearTimeout(slowBoot);
     document.querySelector('.boot-track').hidden = true;
     document.querySelector('.boot-retry').hidden = false;
   };
 </script>
-<script type="module" src="./playtest.js?v=complete-start-3" onerror="showPlaytestBootError()"></script>
+<script defer src="./playtest-local.js?v=mobile-start-4" onerror="showPlaytestBootError()"></script>
   </head>
   <body>
     <div id="safe-probe"></div>
@@ -45,7 +51,7 @@
     <div id="app">
       <canvas id="game" class="is-booting"></canvas>
       <div id="boot">
-        <img class="boot-cover" src="./loading-cover.webp" fetchpriority="high" alt="" />
+        <img class="boot-cover" src="./loading-cover-mobile.webp" fetchpriority="high" alt="" />
         <div class="boot-scene">
           <img class="boot-logo" src="./loading-logo.webp" fetchpriority="high" alt="重生之我在老爸茶店当头家" />
         </div>
@@ -54,7 +60,7 @@
             <div class="boot-fill"></div>
             <span class="boot-pct">0%</span>
           </div>
-          <button class="boot-retry" type="button" hidden onclick="location.reload()">加载失败，点此重试</button>
+          <button class="boot-retry" type="button" hidden onclick="var retry = new URL(location.href); retry.searchParams.set('retry', Date.now()); location.replace(retry.href)">加载失败，点此重试</button>
         </div>
       </div>
     </div>

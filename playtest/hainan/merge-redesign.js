@@ -1,3 +1,4 @@
+const compactSkin = new Set(["wood", "dining-room", "counter"]);
 const assets = [
   'board', 'wood', 'dining-room', 'counter', 'tray', 'tray-shadow', 'order-price',
   'order-coin', 'check', 'done', 'build', 'stash', 'info', 'detail', 'delete', 'sell',
@@ -10,7 +11,7 @@ const assets = [
 export const mergeSkin = new Map(assets.map(name => {
   const image = new Image();
   image.fetchPriority = ['avatar','star','energy','coin','gem','plus'].includes(name) ? 'high' : 'low';
-  image.src = new URL('./merge-redesign/' + name + '.png', import.meta.url).href;
+  image.src = new URL('./merge-redesign/' + name + (compactSkin.has(name) ? '-mobile.webp' : '.png'), import.meta.url).href;
   return [name, image];
 }));
 export function paintSkin(ctx, name, box) {
