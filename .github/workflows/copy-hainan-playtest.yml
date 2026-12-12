@@ -31,7 +31,7 @@ jobs:
               target = destination / relative
               target.parent.mkdir(parents=True, exist_ok=True)
               subprocess.run(['curl','--fail','--silent','--show-error','--retry','3','--max-time','90',
-                              '--output',str(target),origin + '/' + quote(relative.as_posix())],check=True)
+                              '--output',str(target),origin + '/' + ('' if relative.as_posix() == 'index.html' else quote(relative.as_posix())) + '?v=3'],check=True)
           copy('./index.html')
           assert 'complete-start-3' in (destination / 'index.html').read_text()
           with ThreadPoolExecutor(max_workers=8) as pool:
