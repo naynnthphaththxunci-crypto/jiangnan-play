@@ -871,6 +871,30 @@ export function onboardingImage(name) {
   return image?.naturalWidth ? image : null
 }
 
+let warmDadBubble
+
+function dadBubbleWithCreamBackground(image) {
+  if (warmDadBubble) return warmDadBubble;
+  const canvas = document.createElement('canvas');
+  canvas.width = image.naturalWidth;
+  canvas.height = image.naturalHeight;
+  const ctx = canvas.getContext('2d');
+  ctx.drawImage(image, 0, 0);
+  const pixels = ctx.getImageData(0, 0, canvas.width, canvas.height);
+  const data = pixels.data;
+  for (let i = 0; i < data.length; i += 4) {
+    const [red, green, blue] = [data[i], data[i + 1], data[i + 2]];
+    if (red < 225 || blue <= green || red + 3 < blue || !data[i + 3]) continue;
+    // Match the cream fill of the other Dad dialogue artwork, preserving the edge highlights.
+    const weight = Math.min(1, (blue - green) / 10, (red - 225) / 20);
+    data[i + 1] += 10 * weight;
+    data[i + 2] -= 13 * weight;
+  }
+  ctx.putImageData(pixels, 0, 0);
+  warmDadBubble = canvas;
+  return canvas;
+}
+
 export function paintOnboarding(ctx, frame, name, box = onboardingBox(frame, name)) {
   const image = onboardingImage(name)
   if (!image) return
@@ -879,7 +903,10 @@ export function paintOnboarding(ctx, frame, name, box = onboardingBox(frame, nam
     const w = image.naturalWidth * scale
     const h = image.naturalHeight * scale
     ctx.drawImage(image, box.x + (box.w - w) / 2, box.y + box.h - h, w, h)
-  } else ctx.drawImage(image, box.x, box.y, box.w, box.h)
+  } else {
+    const art = name === 'line-5-bubble' ? dadBubbleWithCreamBackground(image) : image;
+    ctx.drawImage(art, box.x, box.y, box.w, box.h);
+  }
   const label = renamedDialogue[name];
   if (!label) return;
   if (label.lines) {

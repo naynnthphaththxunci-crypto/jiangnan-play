@@ -352,6 +352,12 @@ function syncRecordedOrders(state, cfg) {
     state.chapterTwoPending=true;
   }
 
+  if(chapterTwoInvite(state,cfg) && state.storyCard?.no===2 && !state.buildStory){
+    state.storyCard=null;
+    state.storyForce=false;
+    state.storyFromHammer=false;
+  }
+
   for (const order of state.orders) {
     const recorded = ze(order.earlyNo);
     if(recorded){
@@ -640,8 +646,23 @@ function drawStoryMarker(env, box) {
   ctx.restore();
   if(firstStoryGuide(state,cfg))roundedGuide(env,box);
 }
+function chapterTwoInvite(state, cfg) {
+  return state.chapterTwoPending && !state.chapterTwoInviteAcknowledged
+    && Wm(state, cfg)?.id === 's2' && storyAvailable(state, cfg);
+}
 function drawPlayerPanels(env) {
   const {ctx,frame,state,cfg,fx,realNow} = env;
+  if(frame.mode==='board' && chapterTwoInvite(state,cfg) && frame.hammer.w && !Ff(state)
+     && !env.curtain && !env.chain && !env.warehouse && !frame.showTuner){
+    const invite = onboardingBox(frame,'chapter2-invite');
+    const designHammer = onboardingBox(frame,'chapter2-hammer');
+    const normalScale = frame.hammer.h / designHammer.h;
+    const x = frame.hammer.x + (invite.x - designHammer.x) * normalScale;
+    const scale = Math.min(normalScale, (frame.w - x - 8) / invite.w);
+    if (scale > 0) paintOnboarding(ctx,frame,'chapter2-invite', {
+      x, y:frame.counter.y - invite.h * scale, w:invite.w * scale, h:invite.h * scale,
+    });
+  }
   if(frame.mode==='board'&&frame.firstHammer&&frame.hammer.w&&!Ff(state)&&!env.curtain){
     paintSkin(ctx,'intro-guest',ie(frame,{x:317,y:271,w:257,h:316}));
     // Overlay the counter lip so the character stays behind it.
@@ -1613,6 +1634,7 @@ function openStoryFromOrder() {
   if (n.lesson!=='free') return;
   Qm(n,t);
   n.hammerGuideSeen=true;
+  if(n.storyCard?.no===2) n.chapterTwoInviteAcknowledged=true;
   n.storyForce=Wm(n,t)?.id==='s1'||Wm(n,t)?.id==='s2';
   n.storyFromHammer=true;
   a.taskOpenedAt=e.now();
@@ -1904,7 +1926,7 @@ if (c==='house' && n.firstStoryReturn && !Ff(n) && !n.buildStory) {
   se.set(s,{id:s,x:r,y:a,sx:r,sy:a,hit:{kind},moved:false,camX:g.x,camY:g.y});
   return;
 }
-if (c==='board' && !n.levelRewardGuide && O.hammer.w && firstStoryGuide(n,t) && !p && !Ff(n) && !O.showModal && !E) {
+if (c==='board' && !n.levelRewardGuide && O.hammer.w && (firstStoryGuide(n,t) || chapterTwoInvite(n,t)) && !p && !Ff(n) && !O.showModal && !E) {
   if (G(O.hammer,r,a)) se.set(s,{id:s,x:r,y:a,sx:r,sy:a,hit:{kind:'storyHammer'},orderScroll:T,moved:false});
   return;
 }
@@ -2058,10 +2080,6 @@ if(a.drag&&C===s){Se(r,i),C=-1;return}let u=Mm(n,t)?wh(O,n,t):null,d=r,f=i;if(r=
 }),e.onHide(()=>{vf(n,e.now()),A()}),e.onShow(()=>{_f(n,e.now()),yf(n,e.now(),t)}),e.bindResize(()=>{O=N()});// Keep this sprite-heavy canvas on the CPU so long sessions do not retain a large GPU backing store.
 const renderContext=e.canvas.getContext('2d',{alpha:false,willReadFrequently:true});
 let Le=e.now(),Re=()=>{let r=e.now();if(Lm(n,t,r),dp(n,r),_p(n,t),Fm(n,t),De(r),Mm(n,t)&&n.lesson===`free`&&!Ee()&&r-ae>(t.economy.guideTimeoutMs??3e3)&&(Nm(n,t),j()),ne&&C<0){let e=(r-ne.start)/Math.max(1,ne.dur);e>=1?(T=ne.to,ne=null):T=ne.from+(ne.to-ne.from)*M(Math.min(1,e))}if(Dm(n,t)===`reward`){O=N();let e=Eh(O);if(e){let t=Qp(T,e,O.w,O.orderMaxScroll);Math.abs(t-T)>.5&&(T=t,ne=null)}}if(oh(n,t,c),Rf(n),H(n,t,`giftRush`)){let e=t.board.roles.gift;(w?.row!==e.row||w?.col!==e.col)&&I(e.row,e.col)}if (a.mainTaps) a.mainTaps=a.mainTaps.filter(tap=>r-tap.time<490);
-if(c==='board'&&n.lesson==='free'&&!d&&!f&&!profileDraft&&!warehouse&&!E&&!p&&!Ff(n)
-   &&Wm(n,t)?.id==='s2'&&storyAvailable(n,t)&&n.coins-a.incoming>=Gm(Wm(n,t),t)){
-  openStoryFromOrder();
-}
 if (c==='board' && firstStoryGuide(n,t) && n.coins-a.incoming>=Gm(Wm(n,t),t) && T!==0) {T=0;ne=null;}
 let i=Math.min(1e3,Math.max(0,r-Le));Le=r,n.playedMs+=i,yf(n,r,t),xf(n,r,t),vf(n,r),a.incoming=Math.min(a.incoming,Math.max(0,n.coins));let o=k(r);for(let e of a.coins)if(!e.done&&o-e.birth-e.delay>=e.dur){e.done=!0;let t=Math.min(e.value,a.incoming);a.incoming=Math.max(0,a.incoming-t),t>0&&(a.coinPunch=o)}if(a.coins=a.coins.filter(e=>!e.done),a.coins.length===0&&a.incoming<=0&&(a.ghostOrder=null),a.flyers=a.flyers.filter(e=>o-e.birth<e.dur),a.pops=a.pops.filter(e=>o-e.birth<e.dur),a.floaters=a.floaters.filter(e=>o-e.birth<e.dur),a.toasts=a.toasts.filter(e=>r-e.birth<e.dur),a.banner&&r>a.banner.until&&(a.banner=null),d&&d.freeze==null){const elapsed=r-d.started;
 if(elapsed>=shutterCloseMs)c=d.to;
@@ -2196,7 +2214,7 @@ async function qb(canvas){
   ];
   const critical=new Set([
     hainanImages.get('house-map'),
-    ...['kitchen','arrow','intro-bubble','intro-portrait','guide-01-bubble','guide-02-bubble'].map(onboardingAsset),
+    ...['kitchen','arrow','intro-bubble','intro-portrait','guide-01-bubble','guide-02-bubble','chapter2-invite'].map(onboardingAsset),
     ...['avatar','star','energy','coin','gem','plus'].map(key=>mergeSkin.get(key)),
     ...firstBoard,
   ].filter(Boolean));
