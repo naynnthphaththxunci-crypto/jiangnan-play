@@ -1,4 +1,4 @@
-name: Preload the complete Hainan playtest
+name: Fit Hainan playtest to the visible viewport
 on:
   push:
     branches: [deploy-hainan-playtest]
@@ -11,100 +11,53 @@ jobs:
       - uses: actions/checkout@v4
         with:
           ref: main
-      - name: Build complete preload
+      - name: Build viewport fix
         run: |
           cd playtest/hainan
           python3 - <<'PY'
-          import json
           from pathlib import Path
           
-          media_extensions = {'.png', '.jpg', '.jpeg', '.gif', '.svg', '.webp', '.avif',
-                              '.woff', '.woff2', '.ttf', '.otf', '.mp3', '.mp4', '.webm',
-                              '.m4a', '.aac', '.ogg', '.wav'}
-          media = sorted(path.as_posix() for path in Path('.').rglob('*')
-                         if path.is_file() and path.suffix.lower() in media_extensions)
-          Path('startup-media.js').write_text('export default ' + json.dumps(media, ensure_ascii=False) + '\n')
-          print(f'{len(media)} files, {sum(Path(name).stat().st_size for name in media) / 1048576:.1f} MiB')
-          
           path = Path('playtest.js')
           source = path.read_text()
-          source = "import startupMedia from './startup-media.js';\n" + source
-          point = source.index('async function qb(canvas)')
-          source = source[:point] + '''async function downloadStartupMedia(onProgress) {
-            let next = 0;
-            let loaded = 0;
-            let stopped = false;
-            async function download(url, reload) {
-              const controller = new AbortController();
-              const timer = setTimeout(() => controller.abort(), 90000);
-              try {
-                const response = await fetch(url, {
-                  cache: reload ? 'reload' : 'force-cache',
-                  signal: controller.signal,
-                });
-                if (!response.ok) throw new Error('HTTP ' + response.status + ' for ' + url);
-                await response.arrayBuffer();
-              } finally {
-                clearTimeout(timer);
-              }
-            }
-            async function worker() {
-              while (!stopped && next < startupMedia.length) {
-                const url = new URL(startupMedia[next++], import.meta.url);
-                try {
-                  await download(url, false).catch(() => download(url, true));
-                } catch (error) {
-                  stopped = true;
-                  throw error;
-                }
-                onProgress(++loaded / startupMedia.length);
-              }
-            }
-            await Promise.all(Array.from({length: 6}, worker));
-          }
-          ''' + source[point:]
-          source = source.replace('  progress(12);\n  const crateImages', '  progress(5);\n  await downloadStartupMedia(ratio => progress(5 + Math.floor(89 * ratio)));\n  const crateImages')
-          source = source.replace('progress(12+Math.floor(87*loaded/critical.size));', 'progress(94+Math.floor(5*loaded/critical.size));')
-          source = source.replace('  setTimeout(pe, 500);', '  pe();')
+          start = source.index('function Jb(')
+          end = source.index('function Xb(',start)
+          source = source[:start] + source[end:]
+          start = source.index('d=()=>{let i=window.visualViewport',source.index('function Xb('))
+          end = source.index(';d();let f=',start)
+          source = source[:start] + '''d=()=>{
+            const viewport = window.visualViewport;
+            const safe = u();
+            const left = Math.max(0, viewport?.offsetLeft ?? 0);
+            const top = Math.max(0, viewport?.offsetTop ?? 0);
+            const viewportWidth = viewport?.width ?? window.innerWidth;
+            const probeHeight = document.getElementById('viewport-height-probe')?.getBoundingClientRect().height;
+            const visibleHeight = Math.min(window.innerHeight, viewport?.height ?? Infinity, probeHeight || Infinity);
+            const coarse = window.matchMedia('(pointer: coarse)').matches;
+            const bottomReserve = Math.max(0, safe.bottom - Math.max(0, window.innerHeight - top - visibleHeight), coarse ? 16 : 0);
+            const width = Math.max(1, Math.floor(viewportWidth));
+            const height = Math.max(1, Math.floor(visibleHeight - bottomReserve));
+          
+            t = pixelRatio();
+            n = {w:width,h:height};
+            Object.assign(e.style,{left:left+'px',top:top+'px',width:width+'px',height:height+'px'});
+            const bufferWidth = Math.max(1,Math.round(width*t));
+            const bufferHeight = Math.max(1,Math.round(height*t));
+            if (e.width !== bufferWidth) e.width = bufferWidth;
+            if (e.height !== bufferHeight) e.height = bufferHeight;
+            r.top = Math.max(0,safe.top-top);
+            r.bottom = 0;
+          }''' + source[end:]
+          source = source.replace('window.addEventListener(`orientationchange`,f),document.addEventListener',
+                                  'window.addEventListener(`orientationchange`,f),window.addEventListener(`resize`,f),document.addEventListener',1)
           path.write_text(source)
+          
           path = Path('index.html')
-          path.write_text(path.read_text().replace('mobile-smooth-5', 'full-download-6'))
-          
-          path = Path('playtest.js')
-          source = path.read_text()
-          start = source.index('function Lp(')
-          end = source.index('function Rp(', start)
-          source = source[:start] + '''function orderPieceCounts(state) {
-            const locked = new Set(state.locks.map(({row, col}) => row * state.board[0].length + col));
-            const width = state.board[0].length;
-            const counts = new Map();
-            xd(state.board, (piece, row, col) => {
-              if (!piece || piece.kind !== 'product' || piece.tag === 'bubble' || locked.has(row * width + col)) return;
-              const key = piece.line + ':' + piece.level;
-              counts.set(key, (counts.get(key) ?? 0) + 1);
-            });
-            return counts;
-          }
-          function Lp(state, order, counts = orderPieceCounts(state)) {
-            const needed = new Map();
-            for (const {line, level} of order.slots) {
-              const key = line + ':' + level;
-              const count = (needed.get(key) ?? 0) + 1;
-              if (count > (counts.get(key) ?? 0)) return false;
-              needed.set(key, count);
-            }
-            return true;
-          }
-          ''' + source[end:]
-          source = source.replace('function N(){let r=e.size(),i=ge();', 'function N(){let r=e.size(),i=ge();const counts=n.orders.length?orderPieceCounts(n):null;')
-          source = source.replace('orderReady:n.orders.map(e=>Lp(n,e))','orderReady:n.orders.map(order=>Lp(n,order,counts))')
-          source = source.replace('syncReadyOrders(e.fx.readyOrders, e.state.orders, order => Lp(e.state, order), e.realNow);',
-                                  'e.orderCounts=state.orders.length?orderPieceCounts(state):null;\nsyncReadyOrders(fx.readyOrders, state.orders, order => Lp(state, order, e.orderCounts), realNow);')
-          source = source.replace('if(fp(state,order,slotIndex))paintSkin', 'if(fp(state,order,slotIndex,env.orderCounts))paintSkin')
-          source = source.replace('function fp(e,t,n){', 'function fp(e,t,n,counts){')
-          source = source.replace('let a=0;return xd(e.board,(t,n,i)=>{t&&t.kind===`product`&&t.tag!==`bubble`&&!V(e,n,i)&&t.line===r.line&&t.level===r.level&&(a+=1)}),a>=i',
-                                  'return ((counts??orderPieceCounts(e)).get(r.line+\':\'+r.level)??0)>=i')
-          path.write_text(source)
+          html = path.read_text()
+          html = html.replace('min-height:100lvh;','').replace('min-height:100dvh;','')
+          html = html.replace('#lvh-probe{visibility:hidden;pointer-events:none;width:0;height:100lvh;', '#viewport-height-probe{visibility:hidden;pointer-events:none;width:0;height:100vh;height:100dvh;')
+          html = html.replace('id="lvh-probe"', 'id="viewport-height-probe"')
+          html = html.replace('full-download-6','visible-viewport-7')
+          path.write_text(html)
           PY
           cat > /tmp/build-playtest.cjs <<'JS'
           const fs = require('node:fs');
@@ -162,6 +115,6 @@ jobs:
           node --check playtest-local.js
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add -- index.html startup-media.js playtest.js playtest-local.js
-          git commit -m 'Preload all playtest media and reuse order piece counts'
+          git add -- index.html playtest.js playtest-local.js
+          git commit -m 'Keep playtest controls inside the visible mobile viewport'
           git push origin HEAD:main
