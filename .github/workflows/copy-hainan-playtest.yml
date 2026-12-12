@@ -1,4 +1,4 @@
-name: Update mobile Hainan playtest
+name: Smooth mobile Hainan playtest
 on:
   push:
     branches: [deploy-hainan-playtest]
@@ -11,117 +11,45 @@ jobs:
       - uses: actions/checkout@v4
         with:
           ref: main
-      - name: Build mobile startup
+      - name: Build performance update
         run: |
-          python3 -m pip install Pillow==11.3.0
           cd playtest/hainan
           python3 - <<'PY'
           from pathlib import Path
-          import base64
-          import hashlib
-          import json
-          import re
-          
-          from PIL import Image
-          
-          for filename in ('piece-items.js', 'piece-producers.js'):
-              path = Path(filename)
-              text = path.read_text()
-              def extract(match):
-                  data = base64.b64decode(match.group(1))
-                  asset = Path('runtime-media') / (hashlib.sha256(data).hexdigest()[:24] + '.webp')
-                  asset.write_bytes(data)
-                  return 'new URL("./' + asset.as_posix() + '", import.meta.url).href'
-              path.write_text(re.sub(r'"data:image/webp;base64,([A-Za-z0-9+/=]+)"', extract, text))
-          
-          skin = Path('merge-redesign.js')
-          text = skin.read_text()
-          text = text.replace("new URL('./merge-redesign/' + name + '.png', import.meta.url)", "new URL('./merge-redesign/' + name + (compactSkin.has(name) ? '-mobile.webp' : '.png'), import.meta.url)")
-          compact = ('wood', 'dining-room', 'counter')
-          skin.write_text('const compactSkin = new Set(' + json.dumps(compact) + ');\n' + text)
-          for name in compact:
-              with Image.open('merge-redesign/' + name + '.png') as image:
-                  image.thumbnail((1080, 1584), Image.Resampling.LANCZOS)
-                  image.save('merge-redesign/' + name + '-mobile.webp', quality=85, method=6)
-          with Image.open('loading-cover.webp') as image:
-              image.thumbnail((720, 1440), Image.Resampling.LANCZOS)
-              image.save('loading-cover-mobile.webp', quality=78, method=6)
           
           path = Path('playtest.js')
           source = path.read_text()
-          start = source.index('function pe(){if(de)')
-          end = source.index('var j=previewArt0', start)
-          source = source[:start] + '''function startBootImages(critical) {
-            for (const [image, src] of fe) {
-              if (critical.has(image)) image.src = src;
-            }
-          }
-          function pe() {
+          begin = source.index('function pe() {')
+          end = source.index('function A(image, src)', begin)
+          source = source[:begin] + '''function pe() {
             if (de) return;
             de = true;
-            const deferred = fe.splice(0);
-            for (const [image, src] of deferred) {
-              if (!image.src) image.src = src;
+            const deferred = fe.splice(0).filter(([image]) => !image.src);
+            let next = 0;
+            function loadNext() {
+              if (next >= deferred.length) return;
+              const [image, src] = deferred[next++];
+              const advance = () => {
+                clearTimeout(timeout);
+                image.removeEventListener('load', advance);
+                image.removeEventListener('error', advance);
+                setTimeout(loadNext, 35);
+              };
+              const timeout = setTimeout(advance, 15000);
+              image.addEventListener('load', advance);
+              image.addEventListener('error', advance);
+              image.src = src;
             }
-          }
-          function A(image, src) {
-            if (image.fetchPriority !== 'high') image.fetchPriority = 'low';
-            if (de) image.src = src;
-            else fe.push([image, src]);
+            const concurrency = window.matchMedia('(pointer: coarse)').matches ? 4 : 8;
+            for (let slot = 0; slot < concurrency; slot++) loadNext();
           }
           ''' + source[end:]
-          source = source.replace("...['board','wood','dining-room','counter','info','detail','stash','build','tray','done','check',\n      'guest-0','guest-1','guest-2','intro-guest','intro-story-base','intro-story-hammer']", "...['board','wood','dining-room','counter','info','stash','build','intro-guest','intro-story-base','intro-story-hammer']")
-          start = source.index('  const required=image=>')
-          end = source.index('  let loaded=0;', start)
-          source = source[:start] + '''  const required = image => new Promise((resolve, reject) => {
-              let retried = false;
-              const stop = () => {
-                clearTimeout(timer);
-                image.removeEventListener('load', onLoad);
-                image.removeEventListener('error', onError);
-              };
-              const onLoad = () => {
-                stop();
-                resolve();
-              };
-              const fail = () => {
-                stop();
-                reject(new Error('Required game image failed: ' + image.src));
-              };
-              const onError = () => {
-                if (!retried && image.src && /^https?:/.test(image.src)) {
-                  retried = true;
-                  const retry = new URL(image.src);
-                  retry.searchParams.set('retry', '1');
-                  image.src = retry.href;
-                  return;
-                }
-                fail();
-              };
-              const timer = setTimeout(fail, 120000);
-              image.fetchPriority = 'high';
-              image.addEventListener('load', onLoad);
-              image.addEventListener('error', onError);
-              if (image.complete && image.src) {
-                if (image.naturalWidth) onLoad();
-                else onError();
-              }
-            });
-          ''' + source[end:]
-          source = source.replace('  pe();\n  await readiness;', '  startBootImages(critical);\n  await readiness;\n  setTimeout(pe, 500);')
+          source = source.replace('function Xb(e){let t=Math.min(2,window.devicePixelRatio||1)', "function Xb(e){const pixelRatio=()=>Math.min(window.matchMedia('(pointer: coarse)').matches?1.5:2,window.devicePixelRatio||1);let t=pixelRatio()")
+          source = source.replace('t=Math.min(2,window.devicePixelRatio||1)', 't=pixelRatio()')
+          source = source.replace('m.imageSmoothingQuality=`high`', 'm.imageSmoothingQuality=i<2?`medium`:`high`')
           path.write_text(source)
-          
           path = Path('index.html')
-          html = path.read_text().replace('loading-cover.webp','loading-cover-mobile.webp')
-          html = html.replace('<script type="module" src="./playtest.js?v=complete-start-3"', '<script defer src="./playtest-local.js?v=mobile-start-4"')
-          html = html.replace("const bootWatchdog = setTimeout(() => window.showPlaytestBootError(), 20000);", """const slowBoot = setTimeout(() => {
-              const status = document.querySelector('.boot-pct');
-              if (status && status.textContent === '0%') status.textContent = '正在下载游戏…';
-            }, 12000);
-            const bootWatchdog = setTimeout(() => window.showPlaytestBootError(), 120000);""")
-          html = html.replace('clearTimeout(bootWatchdog);', 'clearTimeout(bootWatchdog);\n    clearTimeout(slowBoot);')
-          html = html.replace('onclick="location.reload()"', '''onclick="var retry = new URL(location.href); retry.searchParams.set('retry', Date.now()); location.replace(retry.href)"''')
-          path.write_text(html)
+          path.write_text(path.read_text().replace('mobile-start-4', 'mobile-smooth-5'))
           PY
           cat > /tmp/build-playtest.cjs <<'JS'
           const fs = require('node:fs');
@@ -179,6 +107,6 @@ jobs:
           node --check playtest-local.js
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add -- .
-          git commit -m 'Improve mobile startup for Hainan playtest'
+          git add -- index.html playtest.js playtest-local.js
+          git commit -m 'Reduce mobile playtest rendering and download load'
           git push origin HEAD:main
