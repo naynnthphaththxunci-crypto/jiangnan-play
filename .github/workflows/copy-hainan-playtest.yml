@@ -1,44 +1,184 @@
-name: Publish Hainan playtest files
+name: Update mobile Hainan playtest
 on:
   push:
     branches: [deploy-hainan-playtest]
 permissions:
   contents: write
 jobs:
-  copy:
+  update:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
         with:
           ref: main
-      - name: Copy the public release
-        env:
-          FILES: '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'
+      - name: Build mobile startup
         run: |
+          python3 -m pip install Pillow==11.3.0
+          cd playtest/hainan
           python3 - <<'PY'
-          import base64, gzip, os
-          from concurrent.futures import ThreadPoolExecutor
           from pathlib import Path
-          from urllib.parse import quote
-          import subprocess
-
-          origin = 'https://hainan-laobacha-playtest.comfortingbeech6.chatgpt.site'
-          destination = Path('playtest/hainan')
-          files = gzip.decompress(base64.b64decode(os.environ['FILES'])).decode().splitlines()
-          def copy(name):
-              relative = Path(name)
-              assert not relative.is_absolute() and '..' not in relative.parts
-              target = destination / relative
-              target.parent.mkdir(parents=True, exist_ok=True)
-              subprocess.run(['curl','--fail','--silent','--show-error','--retry','3','--max-time','90',
-                              '--output',str(target),origin + '/' + ('' if relative.as_posix() == 'index.html' else quote(relative.as_posix())) + '?v=3'],check=True)
-          copy('./index.html')
-          assert 'complete-start-3' in (destination / 'index.html').read_text()
-          with ThreadPoolExecutor(max_workers=8) as pool:
-              list(pool.map(copy, files))
+          import base64
+          import hashlib
+          import json
+          import re
+          
+          from PIL import Image
+          
+          for filename in ('piece-items.js', 'piece-producers.js'):
+              path = Path(filename)
+              text = path.read_text()
+              def extract(match):
+                  data = base64.b64decode(match.group(1))
+                  asset = Path('runtime-media') / (hashlib.sha256(data).hexdigest()[:24] + '.webp')
+                  asset.write_bytes(data)
+                  return 'new URL("./' + asset.as_posix() + '", import.meta.url).href'
+              path.write_text(re.sub(r'"data:image/webp;base64,([A-Za-z0-9+/=]+)"', extract, text))
+          
+          skin = Path('merge-redesign.js')
+          text = skin.read_text()
+          text = text.replace("new URL('./merge-redesign/' + name + '.png', import.meta.url)", "new URL('./merge-redesign/' + name + (compactSkin.has(name) ? '-mobile.webp' : '.png'), import.meta.url)")
+          compact = ('wood', 'dining-room', 'counter')
+          skin.write_text('const compactSkin = new Set(' + json.dumps(compact) + ');\n' + text)
+          for name in compact:
+              with Image.open('merge-redesign/' + name + '.png') as image:
+                  image.thumbnail((1080, 1584), Image.Resampling.LANCZOS)
+                  image.save('merge-redesign/' + name + '-mobile.webp', quality=85, method=6)
+          with Image.open('loading-cover.webp') as image:
+              image.thumbnail((720, 1440), Image.Resampling.LANCZOS)
+              image.save('loading-cover-mobile.webp', quality=78, method=6)
+          
+          path = Path('playtest.js')
+          source = path.read_text()
+          start = source.index('function pe(){if(de)')
+          end = source.index('var j=previewArt0', start)
+          source = source[:start] + '''function startBootImages(critical) {
+            for (const [image, src] of fe) {
+              if (critical.has(image)) image.src = src;
+            }
+          }
+          function pe() {
+            if (de) return;
+            de = true;
+            const deferred = fe.splice(0);
+            for (const [image, src] of deferred) {
+              if (!image.src) image.src = src;
+            }
+          }
+          function A(image, src) {
+            if (image.fetchPriority !== 'high') image.fetchPriority = 'low';
+            if (de) image.src = src;
+            else fe.push([image, src]);
+          }
+          ''' + source[end:]
+          source = source.replace("...['board','wood','dining-room','counter','info','detail','stash','build','tray','done','check',\n      'guest-0','guest-1','guest-2','intro-guest','intro-story-base','intro-story-hammer']", "...['board','wood','dining-room','counter','info','stash','build','intro-guest','intro-story-base','intro-story-hammer']")
+          start = source.index('  const required=image=>')
+          end = source.index('  let loaded=0;', start)
+          source = source[:start] + '''  const required = image => new Promise((resolve, reject) => {
+              let retried = false;
+              const stop = () => {
+                clearTimeout(timer);
+                image.removeEventListener('load', onLoad);
+                image.removeEventListener('error', onError);
+              };
+              const onLoad = () => {
+                stop();
+                resolve();
+              };
+              const fail = () => {
+                stop();
+                reject(new Error('Required game image failed: ' + image.src));
+              };
+              const onError = () => {
+                if (!retried && image.src && /^https?:/.test(image.src)) {
+                  retried = true;
+                  const retry = new URL(image.src);
+                  retry.searchParams.set('retry', '1');
+                  image.src = retry.href;
+                  return;
+                }
+                fail();
+              };
+              const timer = setTimeout(fail, 120000);
+              image.fetchPriority = 'high';
+              image.addEventListener('load', onLoad);
+              image.addEventListener('error', onError);
+              if (image.complete && image.src) {
+                if (image.naturalWidth) onLoad();
+                else onError();
+              }
+            });
+          ''' + source[end:]
+          source = source.replace('  pe();\n  await readiness;', '  startBootImages(critical);\n  await readiness;\n  setTimeout(pe, 500);')
+          path.write_text(source)
+          
+          path = Path('index.html')
+          html = path.read_text().replace('loading-cover.webp','loading-cover-mobile.webp')
+          html = html.replace('<script type="module" src="./playtest.js?v=complete-start-3"', '<script defer src="./playtest-local.js?v=mobile-start-4"')
+          html = html.replace("const bootWatchdog = setTimeout(() => window.showPlaytestBootError(), 20000);", """const slowBoot = setTimeout(() => {
+              const status = document.querySelector('.boot-pct');
+              if (status && status.textContent === '0%') status.textContent = '正在下载游戏…';
+            }, 12000);
+            const bootWatchdog = setTimeout(() => window.showPlaytestBootError(), 120000);""")
+          html = html.replace('clearTimeout(bootWatchdog);', 'clearTimeout(bootWatchdog);\n    clearTimeout(slowBoot);')
+          html = html.replace('onclick="location.reload()"', '''onclick="var retry = new URL(location.href); retry.searchParams.set('retry', Date.now()); location.replace(retry.href)"''')
+          path.write_text(html)
           PY
+          cat > /tmp/build-playtest.cjs <<'JS'
+          const fs = require('node:fs');
+          const path = require('node:path');
+          
+          const modules = new Map();
+          const identifier = '[A-Za-z_$][\\w$]*';
+          
+          function bindings(list) {
+            return list.split(',').map(name => name.trim()).filter(Boolean).map(name => name.split(/\s+as\s+/));
+          }
+          
+          function compile(file) {
+            if (modules.has(file)) return;
+            const dependency = specifier => {
+              const target = path.posix.join(path.posix.dirname(file), specifier);
+              compile(target);
+              return `modules[${JSON.stringify(target)}]`;
+            };
+          
+            const exports = [];
+            let source = fs.readFileSync(path.join(process.cwd(), file), 'utf8');
+            source = source.replace(/^import\s+(\{[^}]*\}|[\w$]+)\s+from\s+['"]([^'"]+)['"];?/gm, (_, names, specifier) => {
+              const module = dependency(specifier);
+              if (!names.startsWith('{')) return `const ${names} = ${module}.default;`;
+              const fields = bindings(names.slice(1, -1)).map(([name, alias]) => alias ? `${name}: ${alias}` : name);
+              return `const { ${fields.join(', ')} } = ${module};`;
+            });
+            source = source.replace(/^export\s+\{([^}]+)\}(?:\s+from\s+['"]([^'"]+)['"])?;?/gm, (_, names, specifier) => {
+              const module = specifier ? dependency(specifier) : null;
+              for (const [name, alias] of bindings(names)) exports.push([alias || name, module ? `${module}.${name}` : name]);
+              return '';
+            });
+            source = source.replace(new RegExp(`^export (const|let|function) (${identifier})`, 'gm'), (_, kind, name) => {
+              exports.push([name, name]);
+              return `${kind} ${name}`;
+            });
+            source = source.replace(/^export default /m, () => {
+              exports.push(['default', 'defaultExport']);
+              return 'const defaultExport = ';
+            });
+            if (/^(?:import|export)\s/m.test(source)) throw Error(`Unsupported module syntax in ${file}`);
+            source = source.replaceAll('import.meta.url', `new URL(${JSON.stringify(file)}, base).href`);
+            const fields = exports.map(([name, expression]) => `get ${name}() { return ${expression}; }`);
+            modules.set(file, `modules[${JSON.stringify(file)}] = (() => {\n${source}\nreturn { ${fields.join(', ')} };\n})();\n`);
+          }
+          
+          compile('playtest.js');
+          const output = '// Generated by build-playtest.cjs. Edit the source modules and rebuild.\n'
+            + '(() => {\n"use strict";\nconst base = document.currentScript.src;\nconst modules = Object.create(null);\n'
+            + [...modules.values()].join('') + '})();\n';
+          fs.writeFileSync(path.join(process.cwd(), 'playtest-local.js'), output);
+          JS
+          node /tmp/build-playtest.cjs
+          node --check playtest-local.js
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add -- playtest/hainan
-          git commit -m 'Publish Hainan playtest'
+          git add -- .
+          git commit -m 'Improve mobile startup for Hainan playtest'
           git push origin HEAD:main
