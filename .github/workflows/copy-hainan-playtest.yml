@@ -1,4 +1,4 @@
-name: Smooth mobile Hainan playtest
+name: Preload the complete Hainan playtest
 on:
   push:
     branches: [deploy-hainan-playtest]
@@ -11,45 +11,100 @@ jobs:
       - uses: actions/checkout@v4
         with:
           ref: main
-      - name: Build performance update
+      - name: Build complete preload
         run: |
           cd playtest/hainan
           python3 - <<'PY'
+          import json
           from pathlib import Path
+          
+          media_extensions = {'.png', '.jpg', '.jpeg', '.gif', '.svg', '.webp', '.avif',
+                              '.woff', '.woff2', '.ttf', '.otf', '.mp3', '.mp4', '.webm',
+                              '.m4a', '.aac', '.ogg', '.wav'}
+          media = sorted(path.as_posix() for path in Path('.').rglob('*')
+                         if path.is_file() and path.suffix.lower() in media_extensions)
+          Path('startup-media.js').write_text('export default ' + json.dumps(media, ensure_ascii=False) + '\n')
+          print(f'{len(media)} files, {sum(Path(name).stat().st_size for name in media) / 1048576:.1f} MiB')
           
           path = Path('playtest.js')
           source = path.read_text()
-          begin = source.index('function pe() {')
-          end = source.index('function A(image, src)', begin)
-          source = source[:begin] + '''function pe() {
-            if (de) return;
-            de = true;
-            const deferred = fe.splice(0).filter(([image]) => !image.src);
+          source = "import startupMedia from './startup-media.js';\n" + source
+          point = source.index('async function qb(canvas)')
+          source = source[:point] + '''async function downloadStartupMedia(onProgress) {
             let next = 0;
-            function loadNext() {
-              if (next >= deferred.length) return;
-              const [image, src] = deferred[next++];
-              const advance = () => {
-                clearTimeout(timeout);
-                image.removeEventListener('load', advance);
-                image.removeEventListener('error', advance);
-                setTimeout(loadNext, 35);
-              };
-              const timeout = setTimeout(advance, 15000);
-              image.addEventListener('load', advance);
-              image.addEventListener('error', advance);
-              image.src = src;
+            let loaded = 0;
+            let stopped = false;
+            async function download(url, reload) {
+              const controller = new AbortController();
+              const timer = setTimeout(() => controller.abort(), 90000);
+              try {
+                const response = await fetch(url, {
+                  cache: reload ? 'reload' : 'force-cache',
+                  signal: controller.signal,
+                });
+                if (!response.ok) throw new Error('HTTP ' + response.status + ' for ' + url);
+                await response.arrayBuffer();
+              } finally {
+                clearTimeout(timer);
+              }
             }
-            const concurrency = window.matchMedia('(pointer: coarse)').matches ? 4 : 8;
-            for (let slot = 0; slot < concurrency; slot++) loadNext();
+            async function worker() {
+              while (!stopped && next < startupMedia.length) {
+                const url = new URL(startupMedia[next++], import.meta.url);
+                try {
+                  await download(url, false).catch(() => download(url, true));
+                } catch (error) {
+                  stopped = true;
+                  throw error;
+                }
+                onProgress(++loaded / startupMedia.length);
+              }
+            }
+            await Promise.all(Array.from({length: 6}, worker));
           }
-          ''' + source[end:]
-          source = source.replace('function Xb(e){let t=Math.min(2,window.devicePixelRatio||1)', "function Xb(e){const pixelRatio=()=>Math.min(window.matchMedia('(pointer: coarse)').matches?1.5:2,window.devicePixelRatio||1);let t=pixelRatio()")
-          source = source.replace('t=Math.min(2,window.devicePixelRatio||1)', 't=pixelRatio()')
-          source = source.replace('m.imageSmoothingQuality=`high`', 'm.imageSmoothingQuality=i<2?`medium`:`high`')
+          ''' + source[point:]
+          source = source.replace('  progress(12);\n  const crateImages', '  progress(5);\n  await downloadStartupMedia(ratio => progress(5 + Math.floor(89 * ratio)));\n  const crateImages')
+          source = source.replace('progress(12+Math.floor(87*loaded/critical.size));', 'progress(94+Math.floor(5*loaded/critical.size));')
+          source = source.replace('  setTimeout(pe, 500);', '  pe();')
           path.write_text(source)
           path = Path('index.html')
-          path.write_text(path.read_text().replace('mobile-start-4', 'mobile-smooth-5'))
+          path.write_text(path.read_text().replace('mobile-smooth-5', 'full-download-6'))
+          
+          path = Path('playtest.js')
+          source = path.read_text()
+          start = source.index('function Lp(')
+          end = source.index('function Rp(', start)
+          source = source[:start] + '''function orderPieceCounts(state) {
+            const locked = new Set(state.locks.map(({row, col}) => row * state.board[0].length + col));
+            const width = state.board[0].length;
+            const counts = new Map();
+            xd(state.board, (piece, row, col) => {
+              if (!piece || piece.kind !== 'product' || piece.tag === 'bubble' || locked.has(row * width + col)) return;
+              const key = piece.line + ':' + piece.level;
+              counts.set(key, (counts.get(key) ?? 0) + 1);
+            });
+            return counts;
+          }
+          function Lp(state, order, counts = orderPieceCounts(state)) {
+            const needed = new Map();
+            for (const {line, level} of order.slots) {
+              const key = line + ':' + level;
+              const count = (needed.get(key) ?? 0) + 1;
+              if (count > (counts.get(key) ?? 0)) return false;
+              needed.set(key, count);
+            }
+            return true;
+          }
+          ''' + source[end:]
+          source = source.replace('function N(){let r=e.size(),i=ge();', 'function N(){let r=e.size(),i=ge();const counts=n.orders.length?orderPieceCounts(n):null;')
+          source = source.replace('orderReady:n.orders.map(e=>Lp(n,e))','orderReady:n.orders.map(order=>Lp(n,order,counts))')
+          source = source.replace('syncReadyOrders(e.fx.readyOrders, e.state.orders, order => Lp(e.state, order), e.realNow);',
+                                  'e.orderCounts=state.orders.length?orderPieceCounts(state):null;\nsyncReadyOrders(fx.readyOrders, state.orders, order => Lp(state, order, e.orderCounts), realNow);')
+          source = source.replace('if(fp(state,order,slotIndex))paintSkin', 'if(fp(state,order,slotIndex,env.orderCounts))paintSkin')
+          source = source.replace('function fp(e,t,n){', 'function fp(e,t,n,counts){')
+          source = source.replace('let a=0;return xd(e.board,(t,n,i)=>{t&&t.kind===`product`&&t.tag!==`bubble`&&!V(e,n,i)&&t.line===r.line&&t.level===r.level&&(a+=1)}),a>=i',
+                                  'return ((counts??orderPieceCounts(e)).get(r.line+\':\'+r.level)??0)>=i')
+          path.write_text(source)
           PY
           cat > /tmp/build-playtest.cjs <<'JS'
           const fs = require('node:fs');
@@ -107,6 +162,6 @@ jobs:
           node --check playtest-local.js
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add -- index.html playtest.js playtest-local.js
-          git commit -m 'Reduce mobile playtest rendering and download load'
+          git add -- index.html startup-media.js playtest.js playtest-local.js
+          git commit -m 'Preload all playtest media and reuse order piece counts'
           git push origin HEAD:main
